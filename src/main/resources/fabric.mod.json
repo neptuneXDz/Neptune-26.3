@@ -18,6 +18,9 @@
   "environment": "client",
   "accessWidener": "oyvey.accesswidener",
   "entrypoints": {
+    "main": [
+      "me.alpha432.oyvey.OyVey"
+    ],
     "client": [
       "me.alpha432.oyvey.OyVey"
     ]
