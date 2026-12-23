@@ -27,6 +27,10 @@ Work is being done on `neptunia-26.3-port`. The upstream-derived `master` branch
 - Updated the custom line shader with explicit varying/input locations for the 26.3 render backend.
 - Preserved the upstream MIT licence and contributor attribution.
 
+## CI check
+
+GitHub Actions is enabled for the repository. A fresh push to this branch will run the configured Gradle build workflow.
+
 ## Not yet verified
 
 No successful Gradle build or in-game launch has been confirmed. The GitHub Actions workflow is configured for Java 25, but this fork currently has no Actions runs. Enable Actions from the repository's **Actions** tab so the branch build can run.
