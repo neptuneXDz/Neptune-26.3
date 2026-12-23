@@ -131,12 +131,12 @@ public class ColorButton extends Button {
 
     @Override
     public void mouseClicked(int mouseX, int mouseY, int mouseButton) {
-        if (this.isHovering(mouseX, mouseY) && mouseButton == 3) {
+        if (this.isHovering(mouseX, mouseY) && mouseButton == InputConstants.MOUSE_BUTTON_RIGHT) {
             open = !open;
             mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1f));
         }
 
-        if (mouseButton == 1) {
+        if (mouseButton == InputConstants.MOUSE_BUTTON_LEFT) {
             if (hoveringHue) draggingHue = true;
             if (hoveringColor) draggingColor = true;
             if (hoveringAlpha) draggingAlpha = true;
@@ -155,7 +155,7 @@ public class ColorButton extends Button {
 
     @Override
     public void mouseReleased(int mouseX, int mouseY, int releaseButton) {
-        if (releaseButton == 1) {
+        if (releaseButton == InputConstants.MOUSE_BUTTON_LEFT) {
             draggingHue = false;
             draggingColor = false;
             draggingAlpha = false;
