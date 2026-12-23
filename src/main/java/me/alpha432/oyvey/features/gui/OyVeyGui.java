@@ -62,8 +62,8 @@ public class OyVeyGui extends Screen {
     private void load() {
         int x = -84;
         for (Module.Category category : OyVey.moduleManager.getCategories()) {
-            if (category == Module.Category.HUD) continue;
-            Widget panel = new Widget(category.getName(), x += 90, 4, true);
+            if (category == Module.Category.HUD || category == Module.Category.CLIENT) continue;
+            Widget panel = new Widget(category.getName(), x += 90, 28, true);
             OyVey.moduleManager.stream()
                     .filter(m -> m.getCategory() == category && !m.hidden)
                     .map(ModuleButton::new)
@@ -81,8 +81,17 @@ public class OyVeyGui extends Screen {
             context.nextStratum();
         }
 
-        context.fill(0, 0, context.guiWidth(), context.guiHeight(), new Color(0, 0, 0, 120).getRGB());
+        context.fill(0, 0, context.guiWidth(), context.guiHeight(), new Color(7, 8, 17, 145).getRGB());
+        context.fill(0, 0, context.guiWidth(), 22, new Color(10, 11, 23, 210).getRGB());
+        context.fill(0, 21, context.guiWidth(), 22, new Color(175, 100, 245, 180).getRGB());
+        context.text(this.minecraft.font, "NEPTUNIA", 9, 7, new Color(245, 225, 255).getRGB());
+        context.text(this.minecraft.font, "26.3  /  CLICK GUI", 78, 7, new Color(165, 157, 185).getRGB());
         this.widgets.forEach(components -> components.drawScreen(context, mouseX, mouseY, delta));
+
+        String footer = "NEPTUNIA  •  RIGHT SHIFT";
+        int footerWidth = this.minecraft.font.width(footer);
+        context.text(this.minecraft.font, footer, context.guiWidth() - footerWidth - 8,
+                context.guiHeight() - 12, new Color(185, 165, 210, 190).getRGB());
     }
 
     @Override
@@ -126,7 +135,7 @@ public class OyVeyGui extends Screen {
 
     @Override
     public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        // Neptunia uses its own translucent background.
+        // Neptunia draws its own translucent background.
     }
 
     public final ArrayList<Widget> getComponents() {
