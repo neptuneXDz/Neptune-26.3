@@ -86,7 +86,7 @@ public class InteractionUtil implements Util {
                 airPlace ? direction : direction.getOpposite(), bp, false
         ));
         if (result instanceof InteractionResult.Success success && success.swingSource() != InteractionResult.SwingSource.NONE) {
-            mc.player.connection.send(new ServerboundSwingPacket(hand));
+            mc.player.swing(hand, mc.player.getItemInHand(hand).getInteractAnimation(), true);
         }
         return true;
     }
