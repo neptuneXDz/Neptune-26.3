@@ -7,8 +7,8 @@ import me.alpha432.oyvey.features.modules.client.ClickGuiModule;
 import me.alpha432.oyvey.features.settings.Setting;
 import me.alpha432.oyvey.util.render.RenderUtil;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractorExtractor;
-import org.lwjgl.glfw.GLFW;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.mojang.blaze3d.platform.InputConstants;
 
 public class Slider extends Button {
     private final Number min;
@@ -44,7 +44,7 @@ public class Slider extends Button {
 
     @Override
     public void mouseClicked(int mouseX, int mouseY, int mouseButton) {
-        if (this.isHovering(mouseX, mouseY) && mouseButton == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+        if (this.isHovering(mouseX, mouseY) && mouseButton == 3) {
             isListening = !isListening;
             if (isListening) dragging = false;
             input.setLength(0);
@@ -56,7 +56,7 @@ public class Slider extends Button {
 
         super.mouseClicked(mouseX, mouseY, mouseButton);
 
-        if (this.isHovering(mouseX, mouseY) && mouseButton == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+        if (this.isHovering(mouseX, mouseY) && mouseButton == 1) {
             this.dragging = true;
             this.setSettingFromX(mouseX);
         }
@@ -85,13 +85,13 @@ public class Slider extends Button {
         if (!isListening) return;
 
         switch (key) {
-            case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER -> enterNumber();
-            case GLFW.GLFW_KEY_BACKSPACE -> {
+            case InputConstants.KEY_RETURN, InputConstants.KEY_KP_ENTER -> enterNumber();
+            case InputConstants.KEY_BACKSPACE -> {
                 if (!input.isEmpty()) {
                     input.setLength(Math.max(input.length() - 1, 0));
                 }
             }
-            case GLFW.GLFW_KEY_ESCAPE -> {
+            case InputConstants.KEY_ESCAPE -> {
                 isListening = false;
                 input.setLength(0);
             }
