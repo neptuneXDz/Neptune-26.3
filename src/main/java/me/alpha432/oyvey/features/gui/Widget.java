@@ -29,7 +29,7 @@ public class Widget extends Feature {
         this.x = x;
         this.y = y;
         this.width = 88;
-        this.height = 18;
+        this.height = 20;
         this.open = open;
     }
 
@@ -43,23 +43,36 @@ public class Widget extends Feature {
         this.context = context;
         this.drag(mouseX, mouseY);
         float totalItemHeight = this.open ? this.getTotalItemHeight() - 2.0f : 0.0f;
-        int color = ClickGuiModule.getInstance().topColor.getValue().getRGB();
-        context.fill(this.x, this.y - 1, this.x + this.width, this.y + this.height - 6,
-                ClickGuiModule.getInstance().rainbow.getValue()
-                        ? ColorUtil.rainbow(ClickGuiModule.getInstance().rainbowHue.getValue()).getRGB() : color);
-        if (this.open) {
-            RenderUtil.rect(context, this.x, this.y + 12.5f, this.x + this.width,
-                    this.y + this.height + totalItemHeight, 0x77000000);
-        }
-        drawString(this.getName(), this.x + 3.0f, this.y - 4.0f - OyVeyGui.getClickGui().getTextOffset(), -1);
-        ScissorUtil.enable(context, x, 0, x + width, mc.getWindow().getGuiScaledHeight());
+        ClickGuiModule theme = ClickGuiModule.getInstance();
+        Color accent = theme.rainbow.getValue()
+                ? ColorUtil.rainbow(theme.rainbowHue.getValue()) : theme.topColor.getValue();
+        Color accentEnd = theme.color.getValue();
 
+        // Soft shadow, dark translucent body and subtle outline.
+        context.fill(this.x + 2, this.y + 3, this.x + this.width + 2,
+                this.y + this.height + totalItemHeight + 4, 0x55000000);
+        context.fill(this.x, this.y, this.x + this.width,
+                this.y + this.height + totalItemHeight, 0xD9101220);
+        RenderUtil.rect(context, this.x, this.y, this.x + this.width,
+                this.y + this.height + totalItemHeight, 0x665A526F, 1.0f);
+
+        // Accent header and narrow highlight line.
+        RenderUtil.horizontalGradient(context, this.x + 1, this.y + 1,
+                this.x + this.width - 1, this.y + 17, accent, accentEnd);
+        context.fill(this.x + 1, this.y + 17, this.x + this.width - 1,
+                this.y + 18, 0xAAFFFFFF);
+        drawString(this.getName().toUpperCase(), this.x + 6.0f,
+                this.y + 5.0f, Color.WHITE.getRGB());
+        context.fill(this.x + this.width - 11, this.y + 7,
+                this.x + this.width - 7, this.y + 11, 0xDDEFE7FF);
+
+        ScissorUtil.enable(context, x, 0, x + width, mc.getWindow().getGuiScaledHeight());
         if (this.open) {
-            float itemY = this.getY() + this.getHeight() - 3.0f;
+            float itemY = this.getY() + this.getHeight() - 1.0f;
             for (Item item : this.getItems()) {
                 if (item.isHidden()) continue;
-                item.setLocation(this.x + 2.0f, itemY);
-                item.setWidth(this.getWidth() - 4);
+                item.setLocation(this.x + 3.0f, itemY);
+                item.setWidth(this.getWidth() - 6);
                 if (item.isHovering(mouseX, mouseY)) ScissorUtil.disable(context);
                 item.drawScreen(context, mouseX, mouseY, partialTicks);
                 if (item.isHovering(mouseX, mouseY)) ScissorUtil.enable(context);
@@ -114,12 +127,12 @@ public class Widget extends Feature {
 
     public boolean isHovering(int mouseX, int mouseY) {
         return mouseX >= this.getX() && mouseX <= this.getX() + this.getWidth()
-                && mouseY >= this.getY() && mouseY <= this.getY() + this.getHeight() - (this.open ? 2 : 0);
+                && mouseY >= this.getY() && mouseY <= this.getY() + 18;
     }
 
     private float getTotalItemHeight() {
         float total = 0.0f;
-        for (Item item : this.getItems()) total += item.getHeight() + 2;
+        for (Item item : this.getItems()) if (!item.isHidden()) total += item.getHeight() + 2;
         return total;
     }
 
