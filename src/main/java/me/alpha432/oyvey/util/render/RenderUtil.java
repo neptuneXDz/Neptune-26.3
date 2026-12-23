@@ -5,7 +5,7 @@ import com.mojang.math.Axis;
 import me.alpha432.oyvey.util.render.state.RectRenderState;
 import me.alpha432.oyvey.util.traits.Util;
 import net.minecraft.client.Camera;
-import net.minecraft.client.gui.GuiGraphicsExtractorExtractor;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.BlockPos;
