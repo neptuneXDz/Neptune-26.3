@@ -2,24 +2,23 @@
   "schemaVersion": 1,
   "id": "oyvey",
   "version": "${version}",
-  "name": "oyvey-ported",
-  "description": "free and opensource client base",
+  "name": "Neptunia",
+  "description": "Neptunia client for Minecraft 26.3, based on OyVey Ported.",
   "authors": [
+    "Neptunia",
     "3arthqu4ke",
     "alpha432",
     "cattyn"
   ],
   "contact": {
-    "repo": "https://github.com/mioclient/oyvey-ported"
+    "repo": "https://github.com/neptuneXDz/Neptune-26.3",
+    "sources": "https://github.com/mioclient/oyvey-ported"
   },
   "license": "MIT",
   "environment": "client",
   "accessWidener": "oyvey.accesswidener",
   "entrypoints": {
     "client": [
-      "me.alpha432.oyvey.OyVey"
-    ],
-    "main": [
       "me.alpha432.oyvey.OyVey"
     ]
   },
@@ -28,7 +27,7 @@
   ],
   "depends": {
     "fabricloader": ">=${loader_version}",
-    "fabric": "*",
-    "minecraft": "${minecraft_version}"
+    "fabric-api": ">=0.161.0+26.3",
+    "minecraft": "26.3"
   }
 }
