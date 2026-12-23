@@ -1,5 +1,7 @@
 package me.alpha432.oyvey.event.impl.input;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import me.alpha432.oyvey.event.Event;
 
 import java.util.Set;
@@ -14,8 +16,8 @@ public class MouseInputEvent extends Event {
     public MouseInputEvent(int button, int action) {
         this.button = button;
         this.action = action;
-        if (action == 1) PRESSED_BUTTONS.add(button);
-        else if (action == 0) PRESSED_BUTTONS.remove(button);
+        if (action == InputConstants.PRESS) PRESSED_BUTTONS.add(button);
+        else if (action == InputConstants.RELEASE) PRESSED_BUTTONS.remove(button);
     }
 
     public static boolean isButtonDown(int button) {
