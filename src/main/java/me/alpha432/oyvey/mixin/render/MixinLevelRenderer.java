@@ -19,7 +19,7 @@ public class MixinLevelRenderer {
     @Inject(method = "submitFeatures", at = @At("HEAD"))
     private void neptunia$submitFeatures(LevelRenderState levelRenderState, SubmitNodeCollector collector,
                                          boolean renderOutline, CallbackInfo ci) {
-        var camera = mc.gameRenderer.getMainCamera();
+        var camera = mc.gameRenderer.mainCamera();
         PoseStack stack = new PoseStack();
         stack.pushPose();
         stack.mulPose(com.mojang.math.Axis.XP.rotationDegrees(camera.xRot()));
