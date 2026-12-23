@@ -44,7 +44,7 @@ public class Slider extends Button {
 
     @Override
     public void mouseClicked(int mouseX, int mouseY, int mouseButton) {
-        if (this.isHovering(mouseX, mouseY) && mouseButton == 3) {
+        if (this.isHovering(mouseX, mouseY) && mouseButton == InputConstants.MOUSE_BUTTON_RIGHT) {
             isListening = !isListening;
             if (isListening) dragging = false;
             input.setLength(0);
@@ -56,7 +56,7 @@ public class Slider extends Button {
 
         super.mouseClicked(mouseX, mouseY, mouseButton);
 
-        if (this.isHovering(mouseX, mouseY) && mouseButton == 1) {
+        if (this.isHovering(mouseX, mouseY) && mouseButton == InputConstants.MOUSE_BUTTON_LEFT) {
             this.dragging = true;
             this.setSettingFromX(mouseX);
         }
@@ -75,7 +75,7 @@ public class Slider extends Button {
 
     @Override
     public void mouseReleased(int mouseX, int mouseY, int releaseButton) {
-        if (releaseButton == 1) {
+        if (releaseButton == InputConstants.MOUSE_BUTTON_LEFT) {
             dragging = false;
         }
     }
