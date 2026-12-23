@@ -87,13 +87,13 @@ public class OyVeyGui extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-        this.widgets.forEach(components -> components.mouseClicked((int) click.x(), (int) click.y(), click.button().button()));
+        this.widgets.forEach(components -> components.mouseClicked((int) click.x(), (int) click.y(), click.button()));
         return super.mouseClicked(click, doubled);
     }
 
     @Override
     public boolean mouseReleased(MouseButtonEvent click) {
-        this.widgets.forEach(components -> components.mouseReleased((int) click.x(), (int) click.y(), click.button().button()));
+        this.widgets.forEach(components -> components.mouseReleased((int) click.x(), (int) click.y(), click.button()));
         return super.mouseReleased(click);
     }
 
