@@ -17,7 +17,7 @@ public class Bind implements Util {
     }
 
     public static Bind mouse(int key) {
-        return new Bind(-key - 2);
+        return new Bind(-key - 1);
     }
 
     public static Bind none() {
@@ -48,7 +48,7 @@ public class Bind implements Util {
 
     public boolean isDown() {
         if (this.isEmpty()) return false;
-        if (this.key < -1) return MouseInputEvent.isButtonDown(-this.key - 2);
+        if (this.key < -1) return MouseInputEvent.isButtonDown(-this.key - 1);
         return InputConstants.isKeyDown(this.getKey());
     }
 
