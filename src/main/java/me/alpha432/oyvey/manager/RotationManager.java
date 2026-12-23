@@ -105,9 +105,6 @@ public class RotationManager implements Util {
     }
 
     public void sendDuplicate(float yaw, float pitch) {
-        mc.player.positionReminder = 20;
-        mc.player.yRotLast = yaw;
-        mc.player.xRotLast = pitch;
         mc.player.connection.send(new ServerboundMovePlayerPacket.PosRot(
                 mc.player.getX(), mc.player.getY(), mc.player.getZ(),
                 yaw, pitch,
