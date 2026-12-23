@@ -3,9 +3,10 @@ package me.alpha432.oyvey.features.modules.misc;
 import me.alpha432.oyvey.OyVey;
 import me.alpha432.oyvey.features.commands.Command;
 import me.alpha432.oyvey.features.modules.Module;
+import me.alpha432.oyvey.event.impl.input.MouseInputEvent;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import org.lwjgl.glfw.GLFW;
 
 import static me.alpha432.oyvey.util.chat.SimpleSignature.from;
 
@@ -18,12 +19,12 @@ public class MCFModule extends Module {
 
     @Override
     public void onTick() {
-        if (mc.screen != null) {
+        if (mc.gui.screen() != null) {
             pressed = false;
             return;
         }
 
-        if (GLFW.glfwGetMouseButton(mc.getWindow().handle(), 2) == 1) {
+        if (MouseInputEvent.isButtonDown(InputConstants.MOUSE_BUTTON_MIDDLE)) {
             if (!pressed) click();
             pressed = true;
         } else {
