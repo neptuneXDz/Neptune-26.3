@@ -49,8 +49,16 @@ public class KeyboardUtil {
 
     public static Iterable<String> iterateKeys() {
         List<String> keys = new ArrayList<>();
-        for (InputConstants.Key key : InputConstants.Type.KEYSYM.map.values())
-            keys.add(getKeyName(key));
+        for (int key = InputConstants.KEY_A; key <= InputConstants.KEY_Z; key++)
+            keys.add(getKeyName(InputConstants.Type.KEYBOARD.getOrCreate(key)));
+        for (int key = InputConstants.KEY_1; key <= InputConstants.KEY_0; key++)
+            keys.add(getKeyName(InputConstants.Type.KEYBOARD.getOrCreate(key)));
+        for (int key : new int[]{InputConstants.KEY_SPACE, InputConstants.KEY_RETURN, InputConstants.KEY_ESCAPE,
+                InputConstants.KEY_TAB, InputConstants.KEY_BACKSPACE, InputConstants.KEY_DELETE,
+                InputConstants.KEY_LSHIFT, InputConstants.KEY_RSHIFT, InputConstants.KEY_LCONTROL,
+                InputConstants.KEY_RCONTROL, InputConstants.KEY_LEFT, InputConstants.KEY_RIGHT,
+                InputConstants.KEY_UP, InputConstants.KEY_DOWN})
+            keys.add(getKeyName(InputConstants.Type.KEYBOARD.getOrCreate(key)));
         for (int i = 1; i <= 9; i++) {
             keys.add("MOUSE" + i);
         }
