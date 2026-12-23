@@ -8,10 +8,10 @@ import me.alpha432.oyvey.features.settings.Setting;
 import me.alpha432.oyvey.util.KeyboardUtil;
 import me.alpha432.oyvey.util.render.RenderUtil;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractorExtractor;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 public class BindButton
         extends Button {
@@ -45,7 +45,7 @@ public class BindButton
     public void mouseClicked(int mouseX, int mouseY, int mouseButton) {
         super.mouseClicked(mouseX, mouseY, mouseButton);
         if (this.isListening) {
-            if (mouseButton != 0 && mouseButton != 1) {
+            if (mouseButton != 1 && mouseButton != 3) {
                 this.setting.setValue(new Bind(-mouseButton - 2));
                 this.onMouseClick();
             }
@@ -58,9 +58,9 @@ public class BindButton
     public void onKeyPressed(int key) {
         if (this.isListening) {
             Bind bind = new Bind(key);
-            if (key == GLFW.GLFW_KEY_DELETE
-                    || key == GLFW.GLFW_KEY_BACKSPACE
-                    || key == GLFW.GLFW_KEY_ESCAPE) {
+            if (key == InputConstants.KEY_DELETE
+                    || key == InputConstants.KEY_BACKSPACE
+                    || key == InputConstants.KEY_ESCAPE) {
                 bind = new Bind(-1);
             }
             this.setting.setValue(bind);
