@@ -60,13 +60,13 @@ public class HudEditorScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-        this.components.forEach(component -> component.mouseClicked((int) click.x(), (int) click.y(), click.button().button()));
+        this.components.forEach(component -> component.mouseClicked((int) click.x(), (int) click.y(), click.button()));
         return super.mouseClicked(click, doubled);
     }
 
     @Override
     public boolean mouseReleased(MouseButtonEvent click) {
-        this.components.forEach(component -> component.mouseReleased((int) click.x(), (int) click.y(), click.button().button()));
+        this.components.forEach(component -> component.mouseReleased((int) click.x(), (int) click.y(), click.button()));
         return super.mouseReleased(click);
     }
 
