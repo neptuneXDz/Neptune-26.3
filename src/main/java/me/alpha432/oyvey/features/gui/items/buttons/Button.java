@@ -27,7 +27,7 @@ public class Button
 
     @Override
     public void mouseClicked(int mouseX, int mouseY, int mouseButton) {
-        if (mouseButton == 0 && this.isHovering(mouseX, mouseY)) {
+        if (mouseButton == 1 && this.isHovering(mouseX, mouseY)) {
             this.onMouseClick();
         }
     }
