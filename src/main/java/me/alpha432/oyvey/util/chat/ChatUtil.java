@@ -39,7 +39,7 @@ public class ChatUtil {
 
     public static void sendClientSideMessage(Component message, Signature sig) {
         if (Command.nullCheck()) return;
-        mc.player.displayClientMessage(message, false);
+        ((me.alpha432.oyvey.ducks.render.IGuiChat) (Object) mc.gui).neptunia$getChat().addClientSystemMessage(message);
     }
 
     public static Component getClientNameComponent() {
