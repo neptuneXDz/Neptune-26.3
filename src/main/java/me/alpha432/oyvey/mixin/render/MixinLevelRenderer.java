@@ -24,7 +24,7 @@ public class MixinLevelRenderer {
         stack.pushPose();
         stack.mulPose(com.mojang.math.Axis.XP.rotationDegrees(camera.xRot()));
         stack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(camera.yRot() + 180.0f));
-        stack.translate(-camera.position().x, -camera.position().y, -camera.position().z);
+        stack.translate(-camera.position().x(), -camera.position().y(), -camera.position().z());
         EVENT_BUS.post(new Render3DEvent(stack, collector,
                 mc.getDeltaTracker().getGameTimeDeltaPartialTick(true)));
         stack.popPose();
