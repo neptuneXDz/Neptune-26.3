@@ -43,6 +43,7 @@ public class Widget extends Feature {
         this.context = context;
         this.drag(mouseX, mouseY);
         float totalItemHeight = this.open ? this.getTotalItemHeight() - 2.0f : 0.0f;
+        int panelBottom = Math.round(this.y + this.height + totalItemHeight);
         ClickGuiModule theme = ClickGuiModule.getInstance();
         Color accent = theme.rainbow.getValue()
                 ? ColorUtil.rainbow(theme.rainbowHue.getValue()) : theme.topColor.getValue();
@@ -50,11 +51,11 @@ public class Widget extends Feature {
 
         // Soft shadow, dark translucent body and subtle outline.
         context.fill(this.x + 2, this.y + 3, this.x + this.width + 2,
-                this.y + this.height + totalItemHeight + 4, 0x55000000);
+                panelBottom + 4, 0x55000000);
         context.fill(this.x, this.y, this.x + this.width,
-                this.y + this.height + totalItemHeight, 0xD9101220);
+                panelBottom, 0xD9101220);
         RenderUtil.rect(context, this.x, this.y, this.x + this.width,
-                this.y + this.height + totalItemHeight, 0x665A526F, 1.0f);
+                panelBottom, 0x665A526F, 1.0f);
 
         // Accent header and narrow highlight line.
         RenderUtil.horizontalGradient(context, this.x + 1, this.y + 1,
