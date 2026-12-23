@@ -128,19 +128,19 @@ public class ModuleManager implements Jsonable, Util {
 
     public void onKeyPressed(int key) {
         if (key <= 0) return;
-        if (mc.screen instanceof TitleScreen || mc.screen instanceof JoinMultiplayerScreen) {
+        if (mc.gui.screen() instanceof TitleScreen || mc.gui.screen() instanceof JoinMultiplayerScreen) {
             if (ClickGuiModule.getInstance().getBind().getKey() == key) {
-                OyVeyGui.open(mc.screen);
+                OyVeyGui.open(mc.gui.screen());
             }
             return;
         }
-        if (mc.screen != null) return;
+        if (mc.gui.screen() != null) return;
         stream().filter(module -> module.getBind().getKey() == key).forEach(Module::toggle);
     }
 
     public void onMouseClicked(int button) {
-        if (mc.screen != null) return;
-        int key = -button - 2;
+        if (mc.gui.screen() != null) return;
+        int key = -button - 1;
         stream().filter(module -> module.getBind().getKey() == key).forEach(Module::toggle);
     }
 
