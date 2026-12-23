@@ -16,7 +16,8 @@
     "render.MixinDeltaTrackerTimer",
     "render.MixinLevelRenderer",
     "render.gui.MixinCommandSuggestions",
-    "render.gui.MixinGui"
+    "render.gui.MixinGui",
+    "MixinMinecraft"
   ],
   "injectors": {
     "defaultRequire": 1
