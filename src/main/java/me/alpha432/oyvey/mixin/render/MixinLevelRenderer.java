@@ -1,6 +1,7 @@
 package me.alpha432.oyvey.mixin.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import org.joml.Matrix4f;
 import me.alpha432.oyvey.event.impl.render.Render3DEvent;
 import me.alpha432.oyvey.event.impl.render.RenderBlockOutlineEvent;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -22,8 +23,9 @@ public class MixinLevelRenderer {
         var camera = mc.gameRenderer.mainCamera();
         PoseStack stack = new PoseStack();
         stack.pushPose();
-        stack.mulPose(com.mojang.math.Axis.XP.rotationDegrees(camera.xRot()));
-        stack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(camera.yRot() + 180.0f));
+        stack.mulPose(new Matrix4f()
+                .rotation(com.mojang.math.Axis.XP.rotationDegrees(camera.xRot()))
+                .rotate(com.mojang.math.Axis.YP.rotationDegrees(camera.yRot() + 180.0f)));
         stack.translate(-camera.position().x(), -camera.position().y(), -camera.position().z());
         EVENT_BUS.post(new Render3DEvent(stack, collector,
                 mc.getDeltaTracker().getGameTimeDeltaPartialTick(true)));
