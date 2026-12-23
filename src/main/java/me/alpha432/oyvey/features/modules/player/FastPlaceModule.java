@@ -13,7 +13,7 @@ public class FastPlaceModule extends Module {
         if (nullCheck()) return;
 
         if (mc.player.isHolding(Items.EXPERIENCE_BOTTLE)) {
-            mc.rightClickDelay = 0;
+            ((me.alpha432.oyvey.ducks.render.IMinecraftAccess) (Object) mc).neptunia$setRightClickDelay(0);
         }
     }
 }
