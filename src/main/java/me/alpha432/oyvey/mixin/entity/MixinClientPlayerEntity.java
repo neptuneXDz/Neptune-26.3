@@ -26,16 +26,12 @@ public class MixinClientPlayerEntity {
     @Inject(method = "tick", at = @At("TAIL"))
     private void tickHook(CallbackInfo ci) {
         EVENT_BUS.post(new TickEvent.Post());
+        EVENT_BUS.post(new UpdateWalkingPlayerEvent(Stage.POST));
     }
 
     @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/AbstractClientPlayer;tick()V", shift = At.Shift.AFTER))
     private void tickHook2(CallbackInfo ci) {
         EVENT_BUS.post(new UpdateWalkingPlayerEvent(Stage.PRE));
-    }
-
-    @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;sendPosition()V", shift = At.Shift.AFTER))
-    private void tickHook3(CallbackInfo ci) {
-        EVENT_BUS.post(new UpdateWalkingPlayerEvent(Stage.POST));
     }
 
     @WrapMethod(method = "move")
