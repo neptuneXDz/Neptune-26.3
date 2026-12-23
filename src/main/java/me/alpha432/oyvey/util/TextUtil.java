@@ -6,7 +6,7 @@ import me.alpha432.oyvey.OyVey;
 import net.minecraft.network.chat.MutableComponent;
 
 public final class TextUtil {
-    private static CatFormat<MutableComponent> formatter;
+    private static CatFormat formatter;
 
     private TextUtil() {
         throw new AssertionError("Can't create an instance of utility class");
@@ -20,12 +20,12 @@ public final class TextUtil {
 
     public static MutableComponent text(String content, Object... obj) {
         if (obj == null || obj.length == 0) {
-            return formatter.format(content);
+            return (MutableComponent) formatter.format(content);
         }
-        return formatter.format(content, obj);
+        return (MutableComponent) formatter.format(content, obj);
     }
 
-    public static CatFormat<MutableComponent> getFormatter() {
+    public static CatFormat getFormatter() {
         return formatter;
     }
 
