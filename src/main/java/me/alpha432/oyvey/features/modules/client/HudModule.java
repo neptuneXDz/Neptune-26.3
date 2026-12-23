@@ -45,7 +45,7 @@ public abstract class HudModule extends Module {
 
     @Subscribe
     public void onMouse(MouseInputEvent e) {
-        if (!(mc.screen instanceof HudEditorScreen) || nullCheck()) return;
+        if (!(mc.gui.screen() instanceof HudEditorScreen) || nullCheck()) return;
 
         if (e.getAction() == 0) {
             button = false;
@@ -59,7 +59,7 @@ public abstract class HudModule extends Module {
     }
 
     protected void render(Render2DEvent e) {
-        if (!(mc.screen instanceof HudEditorScreen) || nullCheck()) return;
+        if (!(mc.gui.screen() instanceof HudEditorScreen) || nullCheck()) return;
 
         float x = getX();
         float y = getY();
