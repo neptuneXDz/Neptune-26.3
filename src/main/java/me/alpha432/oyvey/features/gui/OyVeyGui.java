@@ -115,7 +115,7 @@ public class OyVeyGui extends Screen {
 
     @Override
     public boolean charTyped(CharacterEvent input) {
-        this.widgets.forEach(component -> component.onKeyTyped(input.codepointAsString(), input.modifiers()));
+        this.widgets.forEach(component -> component.onKeyTyped(input.codepointAsString(), 0));
         return super.charTyped(input);
     }
 
