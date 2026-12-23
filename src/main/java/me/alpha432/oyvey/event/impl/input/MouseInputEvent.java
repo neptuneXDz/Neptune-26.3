@@ -2,21 +2,26 @@ package me.alpha432.oyvey.event.impl.input;
 
 import me.alpha432.oyvey.event.Event;
 
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
 public class MouseInputEvent extends Event {
+    private static final Set<Integer> PRESSED_BUTTONS = ConcurrentHashMap.newKeySet();
+
     private final int button;
     private final int action;
 
     public MouseInputEvent(int button, int action) {
         this.button = button;
         this.action = action;
+        if (action == 1) PRESSED_BUTTONS.add(button);
+        else if (action == 0) PRESSED_BUTTONS.remove(button);
     }
 
-    public int getButton() {
-        return button;
+    public static boolean isButtonDown(int button) {
+        return PRESSED_BUTTONS.contains(button);
     }
 
-    public int getAction() {
-        return action;
-    }
+    public int getButton() { return button; }
+    public int getAction() { return action; }
 }
-
