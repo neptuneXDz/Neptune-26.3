@@ -2,18 +2,14 @@ package me.alpha432.oyvey.util.render;
 
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
-import me.alpha432.oyvey.util.render.state.RectRenderState;
 import me.alpha432.oyvey.util.traits.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.joml.Matrix3x2f;
 
 import java.awt.*;
 
@@ -41,7 +37,7 @@ public class RenderUtil implements Util {
         int ix2 = Math.round(x2);
         int iy2 = Math.round(y2);
 
-        gradient(context, ix1, iy1, ix2, iy2, left.hashCode(), left.hashCode(), right.hashCode(), right.hashCode());
+        gradient(context, ix1, iy1, ix2, iy2, left.getRGB(), left.getRGB(), right.getRGB(), right.getRGB());
     }
 
     public static void verticalGradient(GuiGraphicsExtractor context, float x1, float y1, float x2, float y2, Color top, Color bottom) {
@@ -50,18 +46,27 @@ public class RenderUtil implements Util {
         int ix2 = Math.round(x2);
         int iy2 = Math.round(y2);
 
-        gradient(context, ix1, iy1, ix2, iy2, top.hashCode(), bottom.hashCode(), bottom.hashCode(), top.hashCode());
+        gradient(context, ix1, iy1, ix2, iy2, top.getRGB(), bottom.getRGB(), bottom.getRGB(), top.getRGB());
     }
 
     public static void gradient(GuiGraphicsExtractor graphics,
                                 int x1, int y1, int x2, int y2,
                                 int topLeft, int bottomLeft, int bottomRight, int topRight) {
-        graphics.guiRenderState.addGuiElement(new RectRenderState(
-                RenderPipelines.GUI, TextureSetup.noTexture(), new Matrix3x2f(graphics.pose()),
-                x1, y1, x2, y2,
-                topLeft, bottomLeft, bottomRight, topRight,
-                graphics.scissorStack.peek()
-        ));
+        int width = Math.max(1, x2 - x1);
+        for (int x = x1; x < x2; x++) {
+            float amount = (float) (x - x1) / width;
+            int top = blend(topLeft, topRight, amount);
+            int bottom = blend(bottomLeft, bottomRight, amount);
+            graphics.fillGradient(x, y1, x + 1, y2, top, bottom);
+        }
+    }
+
+    private static int blend(int from, int to, float amount) {
+        int a = Math.round(((from >>> 24) & 255) * (1 - amount) + ((to >>> 24) & 255) * amount);
+        int r = Math.round(((from >>> 16) & 255) * (1 - amount) + ((to >>> 16) & 255) * amount);
+        int g = Math.round(((from >>> 8) & 255) * (1 - amount) + ((to >>> 8) & 255) * amount);
+        int b = Math.round((from & 255) * (1 - amount) + (to & 255) * amount);
+        return (a << 24) | (r << 16) | (g << 8) | b;
     }
 
     public static void rect(PoseStack stack, float x1, float y1, float x2, float y2, int color) {
