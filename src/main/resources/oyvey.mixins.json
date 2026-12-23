@@ -13,7 +13,6 @@
     "input.MixinMouseHandler",
     "network.MixinClientPacketListener",
     "render.MixinAvatarRenderer",
-    "render.MixinChatComponent",
     "render.MixinDeltaTrackerTimer",
     "render.MixinLevelRenderer",
     "render.gui.MixinCommandSuggestions",
