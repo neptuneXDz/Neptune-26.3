@@ -75,7 +75,7 @@ public class Slider extends Button {
 
     @Override
     public void mouseReleased(int mouseX, int mouseY, int releaseButton) {
-        if (releaseButton == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+        if (releaseButton == 1) {
             dragging = false;
         }
     }
