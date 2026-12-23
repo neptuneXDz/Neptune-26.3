@@ -10,6 +10,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.shapes.Shapes;
 
 import java.awt.*;
 
@@ -28,7 +29,7 @@ public class BlockHighlightModule extends Module {
             if (shape.isEmpty() || result.getType() == HitResult.Type.MISS) return;
             AABB aabb = shape.bounds();
             aabb = aabb.move(result.getBlockPos());
-            event.getCollector().submitShapeOutline(event.getMatrix(), shape, Layers.lines(), color.getValue().getRGB(), lineWidth.getValue(), true);
+            event.getCollector().submitShapeOutline(event.getMatrix(), Shapes.create(aabb), Layers.lines(), color.getValue().getRGB(), lineWidth.getValue(), true);
         }
     }
 
