@@ -7,7 +7,10 @@ import me.alpha432.oyvey.features.commands.Command;
 import me.alpha432.oyvey.features.gui.OyVeyGui;
 import me.alpha432.oyvey.features.modules.Module;
 import me.alpha432.oyvey.features.settings.Setting;
-import org.lwjgl.glfw.GLFW;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
+import net.minecraft.client.input.InputConstants;
 
 import java.awt.*;
 
@@ -26,7 +29,7 @@ public class ClickGuiModule extends Module {
 
     public ClickGuiModule() {
         super("ClickGui", "Opens the ClickGui", Module.Category.CLIENT);
-        setBind(GLFW.GLFW_KEY_RIGHT_SHIFT);
+        setBind(InputConstants.KEY_RSHIFT);
         rainbowHue.setVisibility(v -> rainbow.getValue());
         rainbowBrightness.setVisibility(v -> rainbow.getValue());
         rainbowSaturation.setVisibility(v -> rainbow.getValue());
@@ -48,10 +51,8 @@ public class ClickGuiModule extends Module {
 
     @Override
     public void onEnable() {
-        if (nullCheck()) {
-            return;
-        }
-        mc.setScreen(OyVeyGui.getClickGui());
+        if (nullCheck()) return;
+        Minecraft.getInstance().gui.setScreen(OyVeyGui.getClickGui());
     }
 
     @Override
@@ -62,12 +63,8 @@ public class ClickGuiModule extends Module {
 
     @Override
     public void onTick() {
-        if (!(ClickGuiModule.mc.screen instanceof OyVeyGui)) {
-            this.disable();
-        }
+        if (!(Minecraft.getInstance().gui.screen() instanceof OyVeyGui)) this.disable();
     }
 
-    public static ClickGuiModule getInstance() {
-        return INSTANCE;
-    }
+    public static ClickGuiModule getInstance() { return INSTANCE; }
 }
