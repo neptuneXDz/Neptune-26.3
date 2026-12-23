@@ -46,7 +46,7 @@ public class BindButton
         super.mouseClicked(mouseX, mouseY, mouseButton);
         if (this.isListening) {
             if (mouseButton != 1 && mouseButton != 3) {
-                this.setting.setValue(new Bind(-mouseButton - 2));
+                this.setting.setValue(new Bind(-mouseButton - 1));
                 this.onMouseClick();
             }
         } else if (this.isHovering(mouseX, mouseY)) {
