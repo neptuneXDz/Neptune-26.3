@@ -66,10 +66,8 @@ public final class ColorArgumentType implements ArgumentType<Color> {
                     (float) brightness / 100.0f);
         }
 
-        ChatFormatting format = parseFormatting(value);
-        if (format != null) {
-            return new Color(format.getColor(), false);
-        }
+        Color format = parseFormatting(value);
+        if (format != null) return format;
 
         int[] elements = parseColorElements(reader, value);
         for (int i = 0; i < elements.length; ++i) {
@@ -101,9 +99,7 @@ public final class ColorArgumentType implements ArgumentType<Color> {
             if (input.startsWith("hsb:")) builder.suggest(input);
             else builder.suggest("hsb:");
         } else if (!Character.isDigit(input.charAt(0))){
-            return suggest(Arrays.stream(ChatFormatting.values())
-                    .filter(ChatFormatting::isColor)
-                    .map(ChatFormatting::getName), builder);
+            return suggest(List.of("black", "dark_blue", "dark_green", "dark_aqua", "dark_red", "dark_purple", "gold", "gray", "dark_gray", "blue", "green", "aqua", "red", "light_purple", "yellow", "white"), builder);
         }
 
         return builder.buildFuture();
@@ -123,14 +119,26 @@ public final class ColorArgumentType implements ArgumentType<Color> {
         return elements;
     }
 
-    private ChatFormatting parseFormatting(String value) {
-        for (ChatFormatting format : ChatFormatting.values()) {
-            if (!format.isColor()) continue;
-            if (value.equalsIgnoreCase(format.getName())) {
-                return format;
-            }
-        }
-        return null;
+    private Color parseFormatting(String value) {
+        return switch (value.toLowerCase(java.util.Locale.ROOT)) {
+            case "black" -> Color.BLACK;
+            case "dark_blue" -> new Color(0,0,170);
+            case "dark_green" -> new Color(0,170,0);
+            case "dark_aqua" -> new Color(0,170,170);
+            case "dark_red" -> new Color(170,0,0);
+            case "dark_purple" -> new Color(170,0,170);
+            case "gold" -> new Color(255,170,0);
+            case "gray" -> new Color(170,170,170);
+            case "dark_gray" -> new Color(85,85,85);
+            case "blue" -> new Color(85,85,255);
+            case "green" -> new Color(85,255,85);
+            case "aqua" -> new Color(85,255,255);
+            case "red" -> new Color(255,85,85);
+            case "light_purple" -> new Color(255,85,255);
+            case "yellow" -> new Color(255,255,85);
+            case "white" -> Color.WHITE;
+            default -> null;
+        };
     }
 
     @Override
