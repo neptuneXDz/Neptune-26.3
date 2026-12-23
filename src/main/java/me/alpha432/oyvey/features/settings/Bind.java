@@ -3,7 +3,7 @@ package me.alpha432.oyvey.features.settings;
 import com.mojang.blaze3d.platform.InputConstants;
 import me.alpha432.oyvey.util.traits.Util;
 import net.minecraft.client.input.KeyEvent;
-import org.lwjgl.glfw.GLFW;
+import me.alpha432.oyvey.event.impl.input.MouseInputEvent;
 
 public class Bind implements Util {
     private int key;
@@ -48,8 +48,8 @@ public class Bind implements Util {
 
     public boolean isDown() {
         if (this.isEmpty()) return false;
-        if (this.key < -1) return GLFW.glfwGetMouseButton(mc.getWindow().handle(), -this.key - 2) == 1;
-        return GLFW.glfwGetKey(mc.getWindow().handle(), this.getKey()) == 1;
+        if (this.key < -1) return MouseInputEvent.isButtonDown(-this.key - 2);
+        return InputConstants.isKeyDown(this.getKey());
     }
 
     private String capitalise(String str) {
