@@ -45,7 +45,7 @@ public class BindButton
     public void mouseClicked(int mouseX, int mouseY, int mouseButton) {
         super.mouseClicked(mouseX, mouseY, mouseButton);
         if (this.isListening) {
-            if (mouseButton != 1 && mouseButton != 3) {
+            if (mouseButton != InputConstants.MOUSE_BUTTON_LEFT && mouseButton != InputConstants.MOUSE_BUTTON_RIGHT) {
                 this.setting.setValue(new Bind(-mouseButton - 1));
                 this.onMouseClick();
             }
