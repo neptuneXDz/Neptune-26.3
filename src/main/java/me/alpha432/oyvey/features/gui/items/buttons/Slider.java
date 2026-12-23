@@ -85,7 +85,7 @@ public class Slider extends Button {
         if (!isListening) return;
 
         switch (key) {
-            case InputConstants.KEY_RETURN, InputConstants.KEY_KP_ENTER -> enterNumber();
+            case InputConstants.KEY_RETURN, InputConstants.KEY_NUMPADENTER -> enterNumber();
             case InputConstants.KEY_BACKSPACE -> {
                 if (!input.isEmpty()) {
                     input.setLength(Math.max(input.length() - 1, 0));
