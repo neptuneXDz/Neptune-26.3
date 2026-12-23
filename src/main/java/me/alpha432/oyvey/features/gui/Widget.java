@@ -8,6 +8,7 @@ import me.alpha432.oyvey.util.ColorUtil;
 import me.alpha432.oyvey.util.render.RenderUtil;
 import me.alpha432.oyvey.util.render.ScissorUtil;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 
@@ -69,14 +70,14 @@ public class Widget extends Feature {
     }
 
     public void mouseClicked(int mouseX, int mouseY, int mouseButton) {
-        if (mouseButton == 1 && this.isHovering(mouseX, mouseY)) {
+        if (mouseButton == InputConstants.MOUSE_BUTTON_LEFT && this.isHovering(mouseX, mouseY)) {
             this.x2 = this.x - mouseX;
             this.y2 = this.y - mouseY;
             OyVeyGui.getClickGui().getComponents().forEach(component -> component.drag = false);
             this.drag = true;
             return;
         }
-        if (mouseButton == 3 && this.isHovering(mouseX, mouseY)) {
+        if (mouseButton == InputConstants.MOUSE_BUTTON_RIGHT && this.isHovering(mouseX, mouseY)) {
             this.open = !this.open;
             mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1f));
             return;
@@ -85,7 +86,7 @@ public class Widget extends Feature {
     }
 
     public void mouseReleased(int mouseX, int mouseY, int releaseButton) {
-        if (releaseButton == 1) this.drag = false;
+        if (releaseButton == InputConstants.MOUSE_BUTTON_LEFT) this.drag = false;
         if (this.open) this.getItems().forEach(item -> item.mouseReleased(mouseX, mouseY, releaseButton));
     }
 
