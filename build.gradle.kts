@@ -61,8 +61,8 @@ dependencies {
     implementation("net.fabricmc:fabric-loader:$loader_version")
     implementation("net.fabricmc.fabric-api:fabric-api:$fabric_version")
 
-    add("modImplementation", include("com.github.cattyngmd.catformat:catformat-core:$catformat_version")!!)
-    add("modImplementation", include("com.github.cattyngmd.catformat:catformat-fabric:$catformat_version")!!)
+    modImplementation(include("com.github.cattyngmd.catformat:catformat-core:$catformat_version")!!)
+    modImplementation(include("com.github.cattyngmd.catformat:catformat-fabric:$catformat_version")!!)
 }
 
 tasks.processResources {
