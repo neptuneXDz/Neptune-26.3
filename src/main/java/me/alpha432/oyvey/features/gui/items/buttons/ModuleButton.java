@@ -76,7 +76,7 @@ public class ModuleButton
     public void mouseClicked(int mouseX, int mouseY, int mouseButton) {
         super.mouseClicked(mouseX, mouseY, mouseButton);
         if (!this.items.isEmpty()) {
-            if (mouseButton == 1 && this.isHovering(mouseX, mouseY)) {
+            if (mouseButton == 3 && this.isHovering(mouseX, mouseY)) {
                 this.subOpen = !this.subOpen;
                 mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1f));
             }
