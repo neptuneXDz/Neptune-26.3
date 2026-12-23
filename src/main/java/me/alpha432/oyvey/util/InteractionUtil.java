@@ -4,7 +4,7 @@ import me.alpha432.oyvey.util.traits.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
-import net.minecraft.network.protocol.game.ServerboundSwingPacket;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -41,13 +41,13 @@ public class InteractionUtil implements Util {
 
     public static boolean breakBlock(BlockPos pos) {
         if (!canBreak(pos, mc.level.getBlockState(pos))) return false;
-        BlockPos bp = pos instanceof BlockPos.MutableBlockPos ? new BlockPos(pos) : pos;
+        BlockPos bp = pos instanceof BlockPos.MutableBlockPos ? pos.immutable() : pos;
 
         mc.getConnection().send(new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, bp, Direction.UP));
-        mc.player.swing(InteractionHand.MAIN_HAND);
+        mc.player.swing(InteractionHand.MAIN_HAND, mc.player.getMainHandItem().getAttackAnimation(), true);
         mc.getConnection().send(new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK, bp, Direction.UP));
 
-        mc.getConnection().send(new ServerboundSwingPacket(InteractionHand.MAIN_HAND));
+        
 
         return true;
     }
@@ -63,7 +63,7 @@ public class InteractionUtil implements Util {
                 Vec3.atCenterOf(pos), direction, pos, false
         ));
         if (result instanceof InteractionResult.Success success && success.swingSource() != InteractionResult.SwingSource.NONE) {
-            mc.player.connection.send(new ServerboundSwingPacket(hand));
+            mc.player.swing(hand, mc.player.getItemInHand(hand).getInteractAnimation(), true);
         }
     }
 
