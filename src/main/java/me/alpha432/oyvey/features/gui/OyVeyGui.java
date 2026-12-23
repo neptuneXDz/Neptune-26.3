@@ -5,7 +5,7 @@ import me.alpha432.oyvey.features.Feature;
 import me.alpha432.oyvey.features.gui.items.buttons.ModuleButton;
 import me.alpha432.oyvey.features.modules.Module;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -28,33 +28,31 @@ public class OyVeyGui extends Screen {
     private final ArrayList<Widget> widgets = new ArrayList<>();
 
     public OyVeyGui() {
-        super(Component.literal("OyVey"));
+        super(Component.literal("Neptunia"));
         setInstance();
         load();
     }
 
     public static OyVeyGui getInstance() {
-        if (INSTANCE == null) {
-            INSTANCE = new OyVeyGui();
-        }
+        if (INSTANCE == null) INSTANCE = new OyVeyGui();
         return INSTANCE;
     }
 
     public static OyVeyGui getClickGui() {
-        return OyVeyGui.getInstance();
+        return getInstance();
     }
 
     public static void open(Screen previous) {
         OyVeyGui gui = getInstance();
         gui.lastScreen = previous;
-        Minecraft.getInstance().setScreen(gui);
+        Minecraft.getInstance().gui.setScreen(gui);
     }
 
     @Override
     public void onClose() {
         Screen previous = this.lastScreen;
         this.lastScreen = null;
-        this.minecraft.setScreen(previous);
+        this.minecraft.gui.setScreen(previous);
     }
 
     private void setInstance() {
@@ -76,14 +74,14 @@ public class OyVeyGui extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         if (lastScreen != null) {
-            lastScreen.renderBackground(context, Integer.MIN_VALUE, Integer.MIN_VALUE, delta);
-            lastScreen.render(context, Integer.MIN_VALUE, Integer.MIN_VALUE, delta);
+            lastScreen.extractBackground(context, Integer.MIN_VALUE, Integer.MIN_VALUE, delta);
+            lastScreen.extractRenderState(context, Integer.MIN_VALUE, Integer.MIN_VALUE, delta);
             context.nextStratum();
         }
 
-        context.fill(0, 0, context.guiWidth(), context.guiHeight(), new Color(0, 0, 0, 120).hashCode());
+        context.fill(0, 0, context.guiWidth(), context.guiHeight(), new Color(0, 0, 0, 120).getRGB());
         this.widgets.forEach(components -> components.drawScreen(context, mouseX, mouseY, delta));
     }
 
@@ -125,9 +123,11 @@ public class OyVeyGui extends Screen {
     public boolean isPauseScreen() {
         return false;
     }
+
     @Override
-    public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
-    }//ignore 1.21.8 blur thing
+    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+        // Neptunia uses its own translucent background.
+    }
 
     public final ArrayList<Widget> getComponents() {
         return this.widgets;
