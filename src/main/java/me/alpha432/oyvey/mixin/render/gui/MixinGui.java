@@ -2,9 +2,8 @@ package me.alpha432.oyvey.mixin.render.gui;
 
 import me.alpha432.oyvey.event.impl.render.Render2DEvent;
 import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -15,15 +14,9 @@ import static me.alpha432.oyvey.util.traits.Util.mc;
 
 @Mixin(Gui.class)
 public class MixinGui {
-
-    @Inject(method = "render", at = @At("RETURN"))
-    public void render(GuiGraphics context, DeltaTracker tickCounter, CallbackInfo ci) {
-        boolean debugOpen = mc.debugEntries.isOverlayVisible();
-
-        if (debugOpen) return;
-
-        Render2DEvent event = new Render2DEvent(context, tickCounter.getGameTimeDeltaPartialTick(true));
-        EVENT_BUS.post(event);
+    @Inject(method = "extractRenderState", at = @At("RETURN"))
+    private void neptunia$extractRenderState(GuiGraphicsExtractor context, DeltaTracker tickCounter, CallbackInfo ci) {
+        if (mc.debugEntries.isOverlayVisible()) return;
+        EVENT_BUS.post(new Render2DEvent(context, tickCounter.getGameTimeDeltaPartialTick(true)));
     }
-
 }
