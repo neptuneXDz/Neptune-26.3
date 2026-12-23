@@ -5,7 +5,7 @@ import me.alpha432.oyvey.event.impl.render.RenderBlockOutlineEvent;
 import me.alpha432.oyvey.event.system.Subscribe;
 import me.alpha432.oyvey.features.modules.Module;
 import me.alpha432.oyvey.features.settings.Setting;
-import me.alpha432.oyvey.util.render.RenderUtil;
+import me.alpha432.oyvey.util.render.Layers;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -28,7 +28,7 @@ public class BlockHighlightModule extends Module {
             if (shape.isEmpty() || result.getType() == HitResult.Type.MISS) return;
             AABB aabb = shape.bounds();
             aabb = aabb.move(result.getBlockPos());
-            RenderUtil.drawBox(event.getMatrix(), aabb, color.getValue(), lineWidth.getValue());
+            event.getCollector().submitShapeOutline(event.getMatrix(), shape, Layers.lines(), color.getValue().getRGB(), lineWidth.getValue(), true);
         }
     }
 
