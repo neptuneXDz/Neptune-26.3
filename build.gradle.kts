@@ -24,7 +24,7 @@ version = mod_version
 group = maven_group
 
 buildConfig {
-    packageName("$group.util")
+    packageName("me.alpha432.oyvey.util")
     useJavaOutput()
     generateAtSync.set(true)
 
