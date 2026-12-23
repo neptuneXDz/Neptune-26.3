@@ -5,7 +5,7 @@ import com.mojang.math.Axis;
 import me.alpha432.oyvey.util.render.state.RectRenderState;
 import me.alpha432.oyvey.util.traits.Util;
 import net.minecraft.client.Camera;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractorExtractor;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.BlockPos;
@@ -19,7 +19,7 @@ import java.awt.*;
 
 public class RenderUtil implements Util {
 
-    public static void rect(GuiGraphics context, float x1, float y1, float x2, float y2, int color) {
+    public static void rect(GuiGraphicsExtractor context, float x1, float y1, float x2, float y2, int color) {
         int ix1 = Math.round(x1);
         int iy1 = Math.round(y1);
         int ix2 = Math.round(x2);
@@ -27,7 +27,7 @@ public class RenderUtil implements Util {
         context.fill(ix1, iy1, ix2, iy2, color);
     }
 
-    public static void rect(GuiGraphics context, float x1, float y1, float x2, float y2, int color, float width) {
+    public static void rect(GuiGraphicsExtractor context, float x1, float y1, float x2, float y2, int color, float width) {
         int w = Math.max(1, Math.round(width));
         context.fill(Math.round(x1), Math.round(y1), Math.round(x2), Math.round(y1) + w, color);
         context.fill(Math.round(x2) - w, Math.round(y1), Math.round(x2), Math.round(y2), color);
@@ -35,7 +35,7 @@ public class RenderUtil implements Util {
         context.fill(Math.round(x1), Math.round(y1), Math.round(x1) + w, Math.round(y2), color);
     }
 
-    public static void horizontalGradient(GuiGraphics context, float x1, float y1, float x2, float y2, Color left, Color right) {
+    public static void horizontalGradient(GuiGraphicsExtractor context, float x1, float y1, float x2, float y2, Color left, Color right) {
         int ix1 = Math.round(x1);
         int iy1 = Math.round(y1);
         int ix2 = Math.round(x2);
@@ -44,7 +44,7 @@ public class RenderUtil implements Util {
         gradient(context, ix1, iy1, ix2, iy2, left.hashCode(), left.hashCode(), right.hashCode(), right.hashCode());
     }
 
-    public static void verticalGradient(GuiGraphics context, float x1, float y1, float x2, float y2, Color top, Color bottom) {
+    public static void verticalGradient(GuiGraphicsExtractor context, float x1, float y1, float x2, float y2, Color top, Color bottom) {
         int ix1 = Math.round(x1);
         int iy1 = Math.round(y1);
         int ix2 = Math.round(x2);
@@ -53,10 +53,10 @@ public class RenderUtil implements Util {
         gradient(context, ix1, iy1, ix2, iy2, top.hashCode(), bottom.hashCode(), bottom.hashCode(), top.hashCode());
     }
 
-    public static void gradient(GuiGraphics graphics,
+    public static void gradient(GuiGraphicsExtractor graphics,
                                 int x1, int y1, int x2, int y2,
                                 int topLeft, int bottomLeft, int bottomRight, int topRight) {
-        graphics.guiRenderState.submitGuiElement(new RectRenderState(
+        graphics.guiRenderState.addGuiElement(new RectRenderState(
                 RenderPipelines.GUI, TextureSetup.noTexture(), new Matrix3x2f(graphics.pose()),
                 x1, y1, x2, y2,
                 topLeft, bottomLeft, bottomRight, topRight,
