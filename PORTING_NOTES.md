@@ -31,6 +31,10 @@ Work is being done on `neptunia-26.3-port`. The upstream-derived `master` branch
 
 GitHub Actions is enabled for the repository. A fresh push to this branch will run the configured Gradle build workflow.
 
+## Latest compile pass
+
+The first Gradle compile exposed legacy Minecraft API references. A follow-up pass migrated inventory input to ContainerInput, updated swing animations, simplified client-side notifications for the new chat component, and removed direct access to fields made private in LocalPlayer.
+
 ## Not yet verified
 
 No successful Gradle build or in-game launch has been confirmed. The GitHub Actions workflow is configured for Java 25, but this fork currently has no Actions runs. Enable Actions from the repository's **Actions** tab so the branch build can run.
