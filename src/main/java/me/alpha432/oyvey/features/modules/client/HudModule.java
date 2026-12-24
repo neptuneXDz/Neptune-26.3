@@ -12,6 +12,7 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import org.joml.Vector2f;
 
 public abstract class HudModule extends Module {
+    private static final int SNAP_SIZE = 16;
     public final Setting<Vector2f> pos = vec2f("Position", 0.5f, 0.5f);
 
     private float dragX, dragY, width, height;
@@ -39,26 +40,26 @@ public abstract class HudModule extends Module {
     }
 
     @Subscribe
-    public void onRender2DHud(Render2DEvent e) {
-        render(e);
+    public void onRender2DHud(Render2DEvent event) {
+        render(event);
     }
 
     @Subscribe
-    public void onMouse(MouseInputEvent e) {
+    public void onMouse(MouseInputEvent event) {
         if (!(mc.gui.screen() instanceof HudEditorScreen) || nullCheck()) return;
 
-        if (e.getAction() == 0) {
+        if (event.getAction() == 0) {
             button = false;
             dragging = false;
             HudEditorScreen.getInstance().currentDragging = null;
         }
 
-        if (e.getAction() == 1 && isHovering()) {
+        if (event.getAction() == 1 && event.getButton() == 0 && isHovering()) {
             button = true;
         }
     }
 
-    protected void render(Render2DEvent e) {
+    protected void render(Render2DEvent event) {
         if (!(mc.gui.screen() instanceof HudEditorScreen) || nullCheck()) return;
 
         float x = getX();
@@ -73,13 +74,13 @@ public abstract class HudModule extends Module {
             }
 
             if (dragging) {
-                float finalX = Math.min(Math.max(getMouseX() - dragX, 0),
-                        mc.getWindow().getGuiScaledWidth() - width);
-                float finalY = Math.min(Math.max(getMouseY() - dragY, 0),
-                        mc.getWindow().getGuiScaledHeight() - height);
+                float screenWidth = mc.getWindow().getGuiScaledWidth();
+                float screenHeight = mc.getWindow().getGuiScaledHeight();
+                float finalX = clamp(snap(getMouseX() - dragX), 0, Math.max(0, screenWidth - width));
+                float finalY = clamp(snap(getMouseY() - dragY), 0, Math.max(0, screenHeight - height));
 
                 pos.setValue(new Vector2f(finalX, finalY)
-                        .div(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight()));
+                        .div(screenWidth, screenHeight));
             }
         } else {
             dragging = false;
@@ -97,14 +98,22 @@ public abstract class HudModule extends Module {
             if (textX + textWidth > mc.getWindow().getGuiScaledWidth()) {
                 textX = x - 5 - textWidth;
             }
-            e.getContext().text(mc.font, getName(),
+            event.getContext().text(mc.font, getName(),
                     (int) textX, (int) (y + height / 2f - textHeight / 2f), -1);
             HudEditorScreen.getInstance().anyHover = true;
         }
 
-        RenderUtil.rect(e.getContext(),
+        RenderUtil.rect(event.getContext(),
                 x - 1, y - 1, x + width + 1, y + height + 1,
                 OyVey.colorManager.getColor().getRGB(), 1.0f);
+    }
+
+    private static float snap(float value) {
+        return Math.round(value / SNAP_SIZE) * SNAP_SIZE;
+    }
+
+    private static float clamp(float value, float min, float max) {
+        return Math.max(min, Math.min(max, value));
     }
 
     public int getMouseX() {
@@ -128,23 +137,12 @@ public abstract class HudModule extends Module {
         int mouseX = getMouseX();
         int mouseY = getMouseY();
 
-        return mouseX >= x - 1 && mouseX <= x + width + 1 &&
-                mouseY >= y - 1 && mouseY <= y + height + 1;
+        return mouseX >= x - 1 && mouseX <= x + width + 1
+                && mouseY >= y - 1 && mouseY <= y + height + 1;
     }
 
-    public float getWidth() {
-        return width;
-    }
-
-    public float getHeight() {
-        return height;
-    }
-
-    public void setWidth(float width) {
-        this.width = width;
-    }
-
-    public void setHeight(float height) {
-        this.height = height;
-    }
+    public float getWidth() { return width; }
+    public float getHeight() { return height; }
+    public void setWidth(float width) { this.width = width; }
+    public void setHeight(float height) { this.height = height; }
 }
