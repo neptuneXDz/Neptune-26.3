@@ -106,6 +106,11 @@ public class StringButton
         return !this.isListening;
     }
 
+    public void clearInputFocus() {
+        this.isListening = false;
+        this.setString("");
+    }
+
     public void setString(String newString) {
         this.currentString = new CurrentString(newString);
     }
