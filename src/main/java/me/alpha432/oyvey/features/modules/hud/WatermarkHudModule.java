@@ -8,8 +8,16 @@ import me.alpha432.oyvey.util.TextUtil;
 import net.minecraft.network.chat.Component;
 
 public class WatermarkHudModule extends HudModule {
+    private static final String WATERMARK_TEMPLATE = "{global} %s {} %s";
+    private static final String FULL_VERSION_TEMPLATE =
+            "{global} %s {} %s/${BuildConfig.BRANCH}-${BuildConfig.HASH}";
+
     public final Setting<String> text = str("Text", BuildConfig.NAME);
     public final Setting<Boolean> fullVersion = new Setting<>("FullVersion", false);
+
+    private String cachedLabel;
+    private boolean cachedFullVersion;
+    private boolean hasCachedWidth;
 
     public WatermarkHudModule() {
         super("Watermark", "Display watermark", 100, 10);
@@ -21,16 +29,21 @@ public class WatermarkHudModule extends HudModule {
     @Override
     protected void render(Render2DEvent e) {
         super.render(e);
-        String watermarkString = "{global} %s {} %s";
-        if (fullVersion.getValue() && BuildConfig.USING_GIT) {
-            watermarkString += "/" + BuildConfig.BRANCH + "-" + BuildConfig.HASH;
-        }
+        String label = text.getValue();
+        boolean showFullVersion = fullVersion.getValue() && BuildConfig.USING_GIT;
+        String watermarkString = showFullVersion ? FULL_VERSION_TEMPLATE : WATERMARK_TEMPLATE;
 
-        Component component = TextUtil.text(watermarkString, text.getValue(), BuildConfig.VERSION);
+        // Rebuild the component each frame so the {global} colour remains animated.
+        Component component = TextUtil.text(watermarkString, label, BuildConfig.VERSION);
         e.getContext().text(mc.font, component, (int) getX(), (int) getY(), -1);
 
-        setWidth(mc.font.width(component));
+        if (!hasCachedWidth || !java.util.Objects.equals(label, cachedLabel)
+                || showFullVersion != cachedFullVersion) {
+            setWidth(mc.font.width(component));
+            cachedLabel = label;
+            cachedFullVersion = showFullVersion;
+            hasCachedWidth = true;
+        }
         setHeight(mc.font.lineHeight);
     }
 }
-
