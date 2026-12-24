@@ -11,7 +11,7 @@ Based on [OyVey Ported](https://github.com/mioclient/oyvey-ported) by [@cattyngm
 
 ## Project status
 
-Neptunia is currently being ported to Minecraft 26.3. The build configuration and initial GUI/input/rendering migrations are in progress. This branch is not yet confirmed to compile or launch; do not treat it as a release build.
+Neptunia targets Minecraft 26.3 on Fabric. The current branch builds successfully, and the ClickGUI, configuration-directory migration, HUD editor, and configuration save/load changes have been tested in-game. This is an active development build, not a stable release. Desktop GPU and driver combinations have not all been tested; rendering compatibility and performance work is ongoing.
 
 ## Build
 
