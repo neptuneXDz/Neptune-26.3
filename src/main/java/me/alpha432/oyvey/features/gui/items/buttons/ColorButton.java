@@ -96,9 +96,13 @@ public class ColorButton extends Button {
 
             yOffset += 10;
 
-            for (float i = 0; i < pickerWidth; i += 0.5f) {
-                RenderUtil.rect(context, pickerX + i, this.y + yOffset, pickerX + i + 0.5f, this.y + yOffset + 8,
-                        Color.getHSBColor(i / pickerWidth, 1.0f, 1.0f).getRGB());
+            // Two-pixel strips keep the hue bar smooth while cutting draw calls by about 75%.
+            for (float i = 0; i < pickerWidth; i += 2.0f) {
+                float stripEnd = Math.min(i + 2.0f, pickerWidth);
+                float hue = ((i + stripEnd) * 0.5f) / pickerWidth;
+                RenderUtil.rect(context, pickerX + i, this.y + yOffset,
+                        pickerX + stripEnd, this.y + yOffset + 8,
+                        Color.getHSBColor(hue, 1.0f, 1.0f).getRGB());
             }
             RenderUtil.rect(context, pickerX, this.y + yOffset, pickerX + pickerWidth, this.y + yOffset + 8, outlineColor.getRGB(), 1.0f);
             hoveringHue = isHoveringArea(mouseX, mouseY, pickerX, this.y + yOffset, pickerX + pickerWidth, this.y + yOffset + 8);
