@@ -41,6 +41,8 @@ public class ModuleManager implements Jsonable, Util {
 
     private final Map<Class<? extends Module>, Module> fastRegistry = new HashMap<>();
     private final List<Module> modules = new ArrayList<>();
+    // Immutable snapshot keeps hot tick/render loops allocation-free and safe if modules toggle mid-frame.
+    private volatile Module[] activeModules = new Module[0];
 
     public void init() {
         register(new WatermarkHudModule());
@@ -74,6 +76,26 @@ public class ModuleManager implements Jsonable, Util {
     public void register(Module module) {
         getModules().add(module);
         fastRegistry.put(module.getClass(), module);
+        if (module.isEnabled()) addActiveModule(module);
+    }
+
+    public void onModuleEnabled(Module module) {
+        addActiveModule(module);
+    }
+
+    public void onModuleDisabled(Module module) {
+        List<Module> active = new ArrayList<>(Arrays.asList(this.activeModules));
+        if (active.remove(module)) this.activeModules = active.toArray(Module[]::new);
+    }
+
+    private void addActiveModule(Module module) {
+        Module[] current = this.activeModules;
+        for (Module active : current) {
+            if (active == module) return;
+        }
+        Module[] updated = Arrays.copyOf(current, current.length + 1);
+        updated[current.length] = module;
+        this.activeModules = updated;
     }
 
     public List<Module> getModules() {
@@ -110,20 +132,24 @@ public class ModuleManager implements Jsonable, Util {
     }
 
     public void onTick() {
-        stream().filter(Feature::isEnabled).forEach(Module::onTick);
+        Module[] active = this.activeModules;
+        for (Module module : active) module.onTick();
     }
 
     public void onRender2D(Render2DEvent event) {
-        stream().filter(Feature::isEnabled).forEach(module -> module.onRender2D(event));
+        Module[] active = this.activeModules;
+        for (Module module : active) module.onRender2D(event);
     }
 
     public void onRender3D(Render3DEvent event) {
-        stream().filter(Feature::isEnabled).forEach(module -> module.onRender3D(event));
+        Module[] active = this.activeModules;
+        for (Module module : active) module.onRender3D(event);
     }
 
     public void onUnload() {
         getModules().forEach(EVENT_BUS::unregister);
         getModules().forEach(Module::onUnload);
+        this.activeModules = new Module[0];
     }
 
     public void onKeyPressed(int key) {
