@@ -67,6 +67,7 @@ public class Module extends Feature implements Jsonable, Toggleable {
 
     public void enable() {
         this.enabled.setValue(true);
+        if (OyVey.moduleManager != null) OyVey.moduleManager.onModuleEnabled(this);
         EVENT_BUS.register(this);
         EVENT_BUS.post(new ClientEvent(ClientEvent.Type.TOGGLE_MODULE, this));
         this.onToggle();
@@ -75,6 +76,7 @@ public class Module extends Feature implements Jsonable, Toggleable {
 
     public void disable() {
         this.enabled.setValue(false);
+        if (OyVey.moduleManager != null) OyVey.moduleManager.onModuleDisabled(this);
         EVENT_BUS.unregister(this);
         EVENT_BUS.post(new ClientEvent(ClientEvent.Type.TOGGLE_MODULE, this));
         this.onToggle();
