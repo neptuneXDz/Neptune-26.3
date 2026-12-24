@@ -126,7 +126,7 @@ public class ModuleButton
 
     public void clearInputFocus() {
         for (Item item : this.items) {
-            if (item instanceof StringButton stringButton) stringButton.isListening = false;
+            if (item instanceof StringButton stringButton) stringButton.clearInputFocus();
             if (item instanceof BindButton bindButton) bindButton.isListening = false;
         }
     }
