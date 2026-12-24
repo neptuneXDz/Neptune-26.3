@@ -9,6 +9,13 @@ import net.minecraft.world.level.Level;
 public class CoordinatesHudModule extends HudModule {
     public final Setting<Boolean> nether = bool("Nether", false);
 
+    private int cachedX = Integer.MIN_VALUE;
+    private int cachedY = Integer.MIN_VALUE;
+    private int cachedZ = Integer.MIN_VALUE;
+    private boolean cachedNether;
+    private ResourceKey<Level> cachedDimension;
+    private String cachedText;
+
     public CoordinatesHudModule() {
         super("Coordinates", "Display coordinates", 150, 20);
     }
@@ -19,25 +26,38 @@ public class CoordinatesHudModule extends HudModule {
 
         if (nullCheck()) return;
 
-        String coordsStr = String.format("X: %d Y: %d Z: %d",
-                mc.player.getBlockX(),
-                mc.player.getBlockY(),
-                mc.player.getBlockZ());
+        int x = mc.player.getBlockX();
+        int y = mc.player.getBlockY();
+        int z = mc.player.getBlockZ();
+        boolean showNether = nether.getValue();
+        ResourceKey<Level> dimension = mc.player.level().dimension();
 
-        if (nether.getValue()) {
-            ResourceKey<Level> dimension = mc.player.level().dimension();
-            if (dimension == Level.NETHER) {
-                coordsStr += String.format(" [%d, %d]", mc.player.getBlockX() * 8, mc.player.getBlockZ() * 8);
-            } else if (dimension == Level.OVERWORLD) {
-                coordsStr += String.format(" [%d, %d]", Math.floorDiv(mc.player.getBlockX(), 8), Math.floorDiv(mc.player.getBlockZ(), 8));
+        if (cachedText == null || x != cachedX || y != cachedY || z != cachedZ
+                || showNether != cachedNether || !dimension.equals(cachedDimension)) {
+            StringBuilder text = new StringBuilder(48)
+                    .append("X: ").append(x)
+                    .append(" Y: ").append(y)
+                    .append(" Z: ").append(z);
+
+            if (showNether) {
+                if (dimension == Level.NETHER) {
+                    text.append(" [").append(x * 8).append(", ").append(z * 8).append(']');
+                } else if (dimension == Level.OVERWORLD) {
+                    text.append(" [").append(Math.floorDiv(x, 8))
+                            .append(", ").append(Math.floorDiv(z, 8)).append(']');
+                }
             }
+
+            cachedX = x;
+            cachedY = y;
+            cachedZ = z;
+            cachedNether = showNether;
+            cachedDimension = dimension;
+            cachedText = text.toString();
+            setWidth(mc.font.width(cachedText));
         }
 
-        e.getContext().text(mc.font, coordsStr,
-                (int) getX(), (int) getY(), -1);
-
-        setWidth(mc.font.width(coordsStr));
+        e.getContext().text(mc.font, cachedText, (int) getX(), (int) getY(), -1);
         setHeight(mc.font.lineHeight);
     }
 }
-
