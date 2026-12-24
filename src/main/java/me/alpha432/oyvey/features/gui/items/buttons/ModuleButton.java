@@ -128,13 +128,22 @@ public class ModuleButton
         for (Item item : this.items) {
             if (item instanceof StringButton stringButton) stringButton.clearInputFocus();
             if (item instanceof BindButton bindButton) bindButton.isListening = false;
+            if (item instanceof Slider slider) slider.clearInputFocus();
         }
     }
 
     @Override
     public void update() {
         // Keep child setting visibility current even while the module's settings are collapsed.
-        for (Item item : this.items) item.update();
+        for (Item item : this.items) {
+            item.update();
+            // A setting hidden by a conditional visibility rule must not retain keyboard or drag state.
+            if (item.isHidden()) {
+                if (item instanceof StringButton stringButton) stringButton.clearInputFocus();
+                if (item instanceof BindButton bindButton) bindButton.isListening = false;
+                if (item instanceof Slider slider) slider.clearInputFocus();
+            }
+        }
     }
 
     @Override
