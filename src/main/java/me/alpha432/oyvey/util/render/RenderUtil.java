@@ -33,10 +33,16 @@ public final class RenderUtil {
 
     public static void gradient(GuiGraphicsExtractor graphics, int x1, int y1, int x2, int y2,
                                 int topLeft, int bottomLeft, int bottomRight, int topRight) {
-        int width = Math.max(1, x2 - x1);
-        for (int x = x1; x < x2; x++) {
-            float amount = (float) (x - x1) / width;
-            graphics.fillGradient(x, y1, x + 1, y2,
+        int width = Math.max(0, x2 - x1);
+        if (width == 0 || y2 <= y1) return;
+
+        // A four-pixel strip keeps the gradient smooth while avoiding one draw call per pixel.
+        int segments = Math.max(1, (width + 3) / 4);
+        for (int i = 0; i < segments; i++) {
+            int left = x1 + (i * width) / segments;
+            int right = x1 + ((i + 1) * width) / segments;
+            float amount = ((left + right) * 0.5f - x1) / width;
+            graphics.fillGradient(left, y1, right, y2,
                     blend(topLeft, topRight, amount), blend(bottomLeft, bottomRight, amount));
         }
     }
