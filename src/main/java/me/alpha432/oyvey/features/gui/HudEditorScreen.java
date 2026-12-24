@@ -4,7 +4,6 @@ import me.alpha432.oyvey.OyVey;
 import me.alpha432.oyvey.features.Feature;
 import me.alpha432.oyvey.features.gui.items.buttons.ModuleButton;
 import me.alpha432.oyvey.features.modules.Module;
-import me.alpha432.oyvey.features.modules.client.HudModule;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -13,14 +12,15 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
+import java.awt.*;
 import java.util.ArrayList;
 import java.util.Comparator;
 
 public class HudEditorScreen extends Screen {
+    private static final int GRID_SIZE = 16;
     private static HudEditorScreen INSTANCE;
 
     private final ArrayList<Widget> components = new ArrayList<>();
-    public HudModule currentDragging;
     public boolean anyHover;
     private Screen lastScreen;
 
@@ -39,43 +39,67 @@ public class HudEditorScreen extends Screen {
     public void onClose() {
         Screen previous = this.lastScreen;
         this.lastScreen = null;
+        OyVey.configManager.save();
         this.minecraft.gui.setScreen(previous);
     }
 
     private void load() {
-        Widget hud = new Widget("Hud", 50, 50, true);
+        Widget hud = new Widget("Hud Elements", 12, 34, true);
         OyVey.moduleManager.stream()
-                .filter(m -> m.getCategory() == Module.Category.HUD && !m.hidden)
+                .filter(module -> module.getCategory() == Module.Category.HUD && !module.hidden)
                 .map(ModuleButton::new)
                 .forEach(hud::addButton);
+        this.components.clear();
         this.components.add(hud);
-        this.components.forEach(component -> component.getItems().sort(Comparator.comparing(Feature::getName)));
+        this.components.forEach(component ->
+                component.getItems().sort(Comparator.comparing(Feature::getName)));
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         anyHover = false;
+
+        int width = context.guiWidth();
+        int height = context.guiHeight();
+        for (int x = 0; x < width; x += GRID_SIZE) {
+            context.fill(x, 24, x + 1, height, 0x263D4260);
+        }
+        for (int y = 24; y < height; y += GRID_SIZE) {
+            context.fill(0, y, width, y + 1, 0x263D4260);
+        }
+
+        context.fill(0, 0, width, 23, 0xD90A0C18);
+        context.fill(0, 22, width, 23, 0xB66F4CCB);
+        context.text(this.minecraft.font, "NEPTUNIA  /  HUD EDITOR", 9, 7,
+                new Color(245, 225, 255).getRGB());
+        String help = "DRAG TO MOVE  •  SNAP: 16 PX  •  ESC TO SAVE & CLOSE";
+        int helpWidth = this.minecraft.font.width(help);
+        context.text(this.minecraft.font, help,
+                Math.max(9, width - helpWidth - 10), 7, new Color(185, 170, 205).getRGB());
+
         this.components.forEach(component -> component.drawScreen(context, mouseX, mouseY, delta));
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-        this.components.forEach(component -> component.mouseClicked((int) click.x(), (int) click.y(), click.button()));
+        this.components.forEach(component ->
+                component.mouseClicked((int) click.x(), (int) click.y(), click.button()));
         return super.mouseClicked(click, doubled);
     }
 
     @Override
     public boolean mouseReleased(MouseButtonEvent click) {
-        this.components.forEach(component -> component.mouseReleased((int) click.x(), (int) click.y(), click.button()));
+        this.components.forEach(component ->
+                component.mouseReleased((int) click.x(), (int) click.y(), click.button()));
         return super.mouseReleased(click);
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-        if (verticalAmount < 0) {
-            this.components.forEach(component -> component.setY(component.getY() - 10));
-        } else if (verticalAmount > 0) {
-            this.components.forEach(component -> component.setY(component.getY() + 10));
+        if (verticalAmount != 0) {
+            int offset = verticalAmount < 0 ? -10 : 10;
+            this.components.forEach(component -> component.setY(component.getY() + offset));
+            return true;
         }
         return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
     }
@@ -99,7 +123,7 @@ public class HudEditorScreen extends Screen {
 
     @Override
     public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        // HUD editor overlays the live game.
+        // The live world remains visible behind the HUD editor.
     }
 
     public ArrayList<Widget> getComponents() {
