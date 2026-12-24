@@ -22,6 +22,8 @@ public class Widget extends Feature {
     public boolean drag;
     private int x, y, x2, y2, width, height;
     private int scrollOffset;
+    private boolean scrollDragging;
+    private int scrollDragOffset;
     private boolean open;
     private boolean hidden = false;
 
@@ -81,6 +83,20 @@ public class Widget extends Feature {
         this.context = context;
         this.drag(mouseX, mouseY);
         this.scrollOffset = clamp(this.scrollOffset, 0, this.getMaxScroll());
+        if (this.scrollDragging && this.getMaxScroll() > 0) {
+            int viewportTop = this.getViewportTop();
+            int viewportBottom = this.getViewportBottom();
+            int trackHeight = viewportBottom - viewportTop;
+            int thumbHeight = Math.max(12, trackHeight * trackHeight
+                    / Math.max(trackHeight, this.getContentHeight()));
+            int thumbTravel = trackHeight - thumbHeight;
+            if (thumbTravel > 0) {
+                int thumbY = clamp(mouseY - this.scrollDragOffset,
+                        viewportTop, viewportBottom - thumbHeight);
+                this.scrollOffset = (int) ((long) (thumbY - viewportTop)
+                        * this.getMaxScroll() / thumbTravel);
+            }
+        }
 
         int viewportTop = this.getViewportTop();
         int viewportBottom = this.getViewportBottom();
@@ -129,10 +145,11 @@ public class Widget extends Feature {
                 int thumbTravel = trackHeight - thumbHeight;
                 int thumbY = viewportTop + (int) ((long) thumbTravel
                         * this.scrollOffset / maxScroll);
-                context.fill(this.x + this.width - 3, viewportTop,
-                        this.x + this.width - 2, viewportBottom, 0x554F485A);
-                context.fill(this.x + this.width - 3, thumbY,
-                        this.x + this.width - 2, thumbY + thumbHeight, 0xDDBB91F5);
+                context.fill(this.x + this.width - 5, viewportTop,
+                        this.x + this.width - 1, viewportBottom, 0x664F485A);
+                context.fill(this.x + this.width - 5, thumbY,
+                        this.x + this.width - 1, thumbY + thumbHeight,
+                        this.scrollDragging ? 0xFFFFD8FF : 0xDDBB91F5);
             }
         }
     }
@@ -151,15 +168,41 @@ public class Widget extends Feature {
             mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1f));
             return;
         }
+        if (this.open && mouseButton == InputConstants.MOUSE_BUTTON_LEFT
+                && this.getMaxScroll() > 0 && mouseX >= this.x + this.width - 6
+                && mouseX <= this.x + this.width
+                && mouseY >= this.getViewportTop() && mouseY <= this.getViewportBottom()) {
+            int viewportTop = this.getViewportTop();
+            int viewportBottom = this.getViewportBottom();
+            int trackHeight = viewportBottom - viewportTop;
+            int thumbHeight = Math.max(12, trackHeight * trackHeight
+                    / Math.max(trackHeight, this.getContentHeight()));
+            int thumbTravel = trackHeight - thumbHeight;
+            int thumbY = viewportTop + (int) ((long) thumbTravel
+                    * this.scrollOffset / this.getMaxScroll());
+            this.scrollDragOffset = mouseY >= thumbY && mouseY <= thumbY + thumbHeight
+                    ? mouseY - thumbY : thumbHeight / 2;
+            int targetThumbY = clamp(mouseY - this.scrollDragOffset,
+                    viewportTop, viewportBottom - thumbHeight);
+            if (thumbTravel > 0) {
+                this.scrollOffset = (int) ((long) (targetThumbY - viewportTop)
+                        * this.getMaxScroll() / thumbTravel);
+            }
+            this.scrollDragging = true;
+            return;
+        }
         if (this.open && mouseY >= this.getViewportTop()
                 && mouseY <= this.getViewportBottom() && mouseX >= this.x
-                && mouseX <= this.x + this.width) {
+                && mouseX <= this.x + this.width - 6) {
             this.getItems().forEach(item -> item.mouseClicked(mouseX, mouseY, mouseButton));
         }
     }
 
     public void mouseReleased(int mouseX, int mouseY, int releaseButton) {
-        if (releaseButton == InputConstants.MOUSE_BUTTON_LEFT) this.drag = false;
+        if (releaseButton == InputConstants.MOUSE_BUTTON_LEFT) {
+            this.drag = false;
+            this.scrollDragging = false;
+        }
         if (this.open) this.getItems().forEach(item -> item.mouseReleased(mouseX, mouseY, releaseButton));
     }
 
