@@ -124,6 +124,12 @@ public class ModuleButton
     }
 
     @Override
+    public void update() {
+        // Keep child setting visibility current even while the module's settings are collapsed.
+        for (Item item : this.items) item.update();
+    }
+
+    @Override
     public int getHeight() {
         if (this.subOpen) {
             int height = 16;
