@@ -4,6 +4,9 @@ import me.alpha432.oyvey.event.impl.render.Render2DEvent;
 import me.alpha432.oyvey.features.modules.client.HudModule;
 
 public class FpsHudModule extends HudModule {
+    private int cachedFps = Integer.MIN_VALUE;
+    private String cachedText;
+
     public FpsHudModule() {
         super("FPS", "Display FPS", 80, 20);
     }
@@ -12,12 +15,14 @@ public class FpsHudModule extends HudModule {
     protected void render(Render2DEvent e) {
         super.render(e);
 
-        String fpsStr = "FPS: " + mc.getFps();
+        int fps = mc.getFps();
+        if (fps != cachedFps) {
+            cachedFps = fps;
+            cachedText = "FPS: " + fps;
+            setWidth(mc.font.width(cachedText));
+        }
 
-        e.getContext().text(mc.font, fpsStr,
-                (int) getX(), (int) getY(), -1);
-
-        setWidth(mc.font.width(fpsStr));
+        e.getContext().text(mc.font, cachedText, (int) getX(), (int) getY(), -1);
         setHeight(mc.font.lineHeight);
     }
 }
