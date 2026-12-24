@@ -79,6 +79,7 @@ public class ModuleButton
         if (!this.items.isEmpty()) {
             if (mouseButton == InputConstants.MOUSE_BUTTON_RIGHT && this.isHovering(mouseX, mouseY)) {
                 this.subOpen = !this.subOpen;
+                if (!this.subOpen) this.clearInputFocus();
                 mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1f));
             }
             if (this.subOpen) {
