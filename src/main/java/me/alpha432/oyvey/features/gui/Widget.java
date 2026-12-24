@@ -6,7 +6,6 @@ import me.alpha432.oyvey.features.gui.items.buttons.Button;
 import me.alpha432.oyvey.features.modules.client.ClickGuiModule;
 import me.alpha432.oyvey.util.ColorUtil;
 import me.alpha432.oyvey.util.render.RenderUtil;
-import me.alpha432.oyvey.util.render.ScissorUtil;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -21,6 +20,7 @@ public class Widget extends Feature {
     private final List<Item> items = new ArrayList<>();
     public boolean drag;
     private int x, y, x2, y2, width, height;
+    private int scrollOffset;
     private boolean open;
     private boolean hidden = false;
 
@@ -41,16 +41,35 @@ public class Widget extends Feature {
         this.y = clamp(this.y2 + mouseY, 22, Math.max(22, screenHeight - 18));
     }
 
+    private int getViewportTop() {
+        return this.y + this.height - 1;
+    }
+
+    private int getViewportBottom() {
+        return Math.max(getViewportTop(), mc.getWindow().getGuiScaledHeight() - 18);
+    }
+
+    private int getContentHeight() {
+        return Math.max(0, Math.round(this.getTotalItemHeight() - 2.0f));
+    }
+
+    private int getMaxScroll() {
+        return Math.max(0, this.getContentHeight() - (this.getViewportBottom() - this.getViewportTop()));
+    }
+
+    private int getVisiblePanelBottom() {
+        if (!this.open) return this.y + this.height;
+        return Math.min(this.getViewportBottom(),
+                this.getViewportTop() + this.getContentHeight() - this.scrollOffset);
+    }
+
     public boolean isMouseOverPanel(int mouseX, int mouseY) {
-        int panelBottom = Math.round(this.y + this.height
-                + (this.open ? this.getTotalItemHeight() - 2.0f : 0.0f));
         return mouseX >= this.x && mouseX <= this.x + this.width
-                && mouseY >= this.y && mouseY <= panelBottom;
+                && mouseY >= this.y && mouseY <= this.getVisiblePanelBottom();
     }
 
     public void scrollPanel(int amount) {
-        int screenHeight = mc.getWindow().getGuiScaledHeight();
-        this.y = clamp(this.y + amount, 22, Math.max(22, screenHeight - 18));
+        this.scrollOffset = clamp(this.scrollOffset + amount, 0, this.getMaxScroll());
     }
 
     private static int clamp(int value, int min, int max) {
@@ -60,14 +79,17 @@ public class Widget extends Feature {
     public void drawScreen(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTicks) {
         this.context = context;
         this.drag(mouseX, mouseY);
-        float totalItemHeight = this.open ? this.getTotalItemHeight() - 2.0f : 0.0f;
-        int panelBottom = Math.round(this.y + this.height + totalItemHeight);
+        this.scrollOffset = clamp(this.scrollOffset, 0, this.getMaxScroll());
+
+        int viewportTop = this.getViewportTop();
+        int viewportBottom = this.getViewportBottom();
+        int panelBottom = this.getVisiblePanelBottom();
         ClickGuiModule theme = ClickGuiModule.getInstance();
         Color accent = theme.rainbow.getValue()
                 ? ColorUtil.rainbow(theme.rainbowHue.getValue()) : theme.topColor.getValue();
         Color accentEnd = theme.color.getValue();
 
-        // Soft shadow, dark translucent body and subtle outline.
+        // The panel body stays fixed while its contents scroll beneath the header.
         context.fill(this.x + 2, this.y + 3, this.x + this.width + 2,
                 panelBottom + 4, 0x55000000);
         context.fill(this.x, this.y, this.x + this.width,
@@ -75,7 +97,6 @@ public class Widget extends Feature {
         RenderUtil.rect(context, this.x, this.y, this.x + this.width,
                 panelBottom, 0x665A526F, 1.0f);
 
-        // Accent header and narrow highlight line.
         RenderUtil.horizontalGradient(context, this.x + 1, this.y + 1,
                 this.x + this.width - 1, this.y + 17, accent, accentEnd);
         context.fill(this.x + 1, this.y + 17, this.x + this.width - 1,
@@ -85,20 +106,34 @@ public class Widget extends Feature {
         context.fill(this.x + this.width - 11, this.y + 7,
                 this.x + this.width - 7, this.y + 11, 0xDDEFE7FF);
 
-        ScissorUtil.enable(context, x, 0, x + width, mc.getWindow().getGuiScaledHeight());
-        if (this.open) {
-            float itemY = this.getY() + this.getHeight() - 1.0f;
+        if (this.open && viewportBottom > viewportTop) {
+            // Clip every setting and module row to the fixed content viewport.
+            ScissorUtil.enable(context, this.x + 1, viewportTop,
+                    this.x + this.width - 1, viewportBottom);
+            float itemY = viewportTop - this.scrollOffset;
             for (Item item : this.getItems()) {
                 if (item.isHidden()) continue;
                 item.setLocation(this.x + 3.0f, itemY);
                 item.setWidth(this.getWidth() - 6);
-                if (item.isHovering(mouseX, mouseY)) ScissorUtil.disable(context);
                 item.drawScreen(context, mouseX, mouseY, partialTicks);
-                if (item.isHovering(mouseX, mouseY)) ScissorUtil.enable(context);
                 itemY += item.getHeight() + 2f;
             }
+            ScissorUtil.disable(context);
+
+            int maxScroll = this.getMaxScroll();
+            if (maxScroll > 0) {
+                int trackHeight = viewportBottom - viewportTop;
+                int thumbHeight = Math.max(12, trackHeight * trackHeight
+                        / Math.max(trackHeight, this.getContentHeight()));
+                int thumbTravel = trackHeight - thumbHeight;
+                int thumbY = viewportTop + (int) ((long) thumbTravel
+                        * this.scrollOffset / maxScroll);
+                context.fill(this.x + this.width - 3, viewportTop,
+                        this.x + this.width - 2, viewportBottom, 0x554F485A);
+                context.fill(this.x + this.width - 3, thumbY,
+                        this.x + this.width - 2, thumbY + thumbHeight, 0xDDBB91F5);
+            }
         }
-        ScissorUtil.disable(context);
     }
 
     public void mouseClicked(int mouseX, int mouseY, int mouseButton) {
@@ -111,10 +146,15 @@ public class Widget extends Feature {
         }
         if (mouseButton == InputConstants.MOUSE_BUTTON_RIGHT && this.isHovering(mouseX, mouseY)) {
             this.open = !this.open;
+            if (!this.open) this.scrollOffset = 0;
             mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1f));
             return;
         }
-        if (this.open) this.getItems().forEach(item -> item.mouseClicked(mouseX, mouseY, mouseButton));
+        if (this.open && mouseY >= this.getViewportTop()
+                && mouseY <= this.getViewportBottom() && mouseX >= this.x
+                && mouseX <= this.x + this.width) {
+            this.getItems().forEach(item -> item.mouseClicked(mouseX, mouseY, mouseButton));
+        }
     }
 
     public void mouseReleased(int mouseX, int mouseY, int releaseButton) {
