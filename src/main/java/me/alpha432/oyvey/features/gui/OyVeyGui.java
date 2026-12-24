@@ -108,10 +108,14 @@ public class OyVeyGui extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-        if (verticalAmount < 0) {
-            this.widgets.forEach(component -> component.setY(component.getY() - 10));
-        } else if (verticalAmount > 0) {
-            this.widgets.forEach(component -> component.setY(component.getY() + 10));
+        if (verticalAmount != 0) {
+            for (int i = this.widgets.size() - 1; i >= 0; i--) {
+                Widget component = this.widgets.get(i);
+                if (component.isMouseOverPanel((int) mouseX, (int) mouseY)) {
+                    component.scrollPanel(verticalAmount < 0 ? -10 : 10);
+                    return true;
+                }
+            }
         }
         return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
     }
