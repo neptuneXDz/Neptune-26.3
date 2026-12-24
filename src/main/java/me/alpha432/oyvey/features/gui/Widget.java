@@ -208,6 +208,14 @@ public class Widget extends Feature {
         if (this.open) this.getItems().forEach(item -> item.mouseReleased(mouseX, mouseY, releaseButton));
     }
 
+    public void clearInputFocus() {
+        for (Item item : this.items) {
+            if (item instanceof me.alpha432.oyvey.features.gui.items.buttons.ModuleButton moduleButton) {
+                moduleButton.clearInputFocus();
+            }
+        }
+    }
+
     public void onKeyTyped(String typedChar, int keyCode) {
         if (this.open) this.getItems().forEach(item -> item.onKeyTyped(typedChar, keyCode));
     }
