@@ -65,6 +65,7 @@ public class Module extends Feature implements Jsonable, Toggleable {
         return null;
     }
 
+    // Keep the manager's cached active-module snapshot synchronized with lifecycle changes.
     public void enable() {
         this.enabled.setValue(true);
         if (OyVey.moduleManager != null) OyVey.moduleManager.onModuleEnabled(this);
