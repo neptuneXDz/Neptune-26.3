@@ -96,6 +96,8 @@ public class OyVeyGui extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
+        // Only one text or keybind setting should own keyboard input at a time.
+        this.widgets.forEach(Widget::clearInputFocus);
         this.widgets.forEach(components -> components.mouseClicked((int) click.x(), (int) click.y(), click.button()));
         return super.mouseClicked(click, doubled);
     }
