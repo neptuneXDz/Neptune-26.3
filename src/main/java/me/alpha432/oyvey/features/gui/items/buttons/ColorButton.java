@@ -32,6 +32,7 @@ public class ColorButton extends Button {
 
     @Override
     public void drawScreen(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTicks) {
+        hoveringHue = hoveringColor = hoveringAlpha = hoveringCopy = hoveringPaste = false;
         Color currentColor = setting.getValue();
         Color outlineColor = Color.BLACK;
         Color realColor = Color.getHSBColor(hsb[0], 1, 1);
@@ -141,7 +142,7 @@ public class ColorButton extends Button {
             mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1f));
         }
 
-        if (mouseButton == InputConstants.MOUSE_BUTTON_LEFT) {
+        if (open && mouseButton == InputConstants.MOUSE_BUTTON_LEFT) {
             if (hoveringHue) draggingHue = true;
             if (hoveringColor) draggingColor = true;
             if (hoveringAlpha) draggingAlpha = true;
@@ -176,7 +177,9 @@ public class ColorButton extends Button {
     public int getHeight() {
         if (!open) return 14;
         int pickerWidth = Math.min(PICKER_SIZE, this.width + 3);
-        return 14 + pickerWidth + 8 + 8 + 14 + 8;
+        // Include the initial row offset, spacing, alpha/hue bars and action buttons.
+        // The previous estimate was 16px short and let following settings overlap the picker.
+        return this.height + 1 + pickerWidth + 2 + 8 + 10 + 8 + 10 + 14;
     }
 
     @Override
