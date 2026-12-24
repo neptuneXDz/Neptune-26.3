@@ -112,7 +112,7 @@ public class OyVeyGui extends Screen {
             for (int i = this.widgets.size() - 1; i >= 0; i--) {
                 Widget component = this.widgets.get(i);
                 if (component.isMouseOverPanel((int) mouseX, (int) mouseY)) {
-                    component.scrollPanel(verticalAmount < 0 ? -10 : 10);
+                    component.scrollPanel(verticalAmount < 0 ? 10 : -10);
                     return true;
                 }
             }
