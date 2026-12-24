@@ -98,6 +98,12 @@ public class Slider extends Button {
         }
     }
 
+    public void clearInputFocus() {
+        this.isListening = false;
+        this.dragging = false;
+        this.input.setLength(0);
+    }
+
     private boolean canAppend(char c) {
         String text = input.toString().toLowerCase();
         int exponent = text.indexOf('e');
