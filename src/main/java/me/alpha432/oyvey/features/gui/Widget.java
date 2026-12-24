@@ -81,6 +81,8 @@ public class Widget extends Feature {
 
     public void drawScreen(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTicks) {
         this.context = context;
+        // Refresh conditional setting visibility before measuring or drawing the panel.
+        for (Item item : this.items) item.update();
         this.drag(mouseX, mouseY);
         this.scrollOffset = clamp(this.scrollOffset, 0, this.getMaxScroll());
         if (this.scrollDragging && this.getMaxScroll() > 0) {
