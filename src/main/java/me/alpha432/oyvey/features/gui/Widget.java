@@ -35,8 +35,26 @@ public class Widget extends Feature {
 
     private void drag(int mouseX, int mouseY) {
         if (!this.drag) return;
-        this.x = this.x2 + mouseX;
-        this.y = this.y2 + mouseY;
+        int screenWidth = mc.getWindow().getGuiScaledWidth();
+        int screenHeight = mc.getWindow().getGuiScaledHeight();
+        this.x = clamp(this.x2 + mouseX, 0, Math.max(0, screenWidth - this.width));
+        this.y = clamp(this.y2 + mouseY, 22, Math.max(22, screenHeight - 18));
+    }
+
+    public boolean isMouseOverPanel(int mouseX, int mouseY) {
+        int panelBottom = Math.round(this.y + this.height
+                + (this.open ? this.getTotalItemHeight() - 2.0f : 0.0f));
+        return mouseX >= this.x && mouseX <= this.x + this.width
+                && mouseY >= this.y && mouseY <= panelBottom;
+    }
+
+    public void scrollPanel(int amount) {
+        int screenHeight = mc.getWindow().getGuiScaledHeight();
+        this.y = clamp(this.y + amount, 22, Math.max(22, screenHeight - 18));
+    }
+
+    private static int clamp(int value, int min, int max) {
+        return Math.max(min, Math.min(max, value));
     }
 
     public void drawScreen(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTicks) {
