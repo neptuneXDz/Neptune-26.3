@@ -69,6 +69,13 @@ public class StringButton
                 }
                 case InputConstants.KEY_BACKSPACE: {
                     this.setString(StringButton.removeLastChar(this.currentString.string()));
+                    break;
+                }
+                case InputConstants.KEY_ESCAPE: {
+                    // Discard the unfinished edit without changing the setting value.
+                    this.setString("");
+                    this.isListening = false;
+                    break;
                 }
             }
         }
