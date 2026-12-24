@@ -166,7 +166,10 @@ public class Widget extends Feature {
         }
         if (mouseButton == InputConstants.MOUSE_BUTTON_RIGHT && this.isHovering(mouseX, mouseY)) {
             this.open = !this.open;
-            if (!this.open) this.scrollOffset = 0;
+            if (!this.open) {
+                this.scrollOffset = 0;
+                this.clearInputFocus();
+            }
             mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1f));
             return;
         }
