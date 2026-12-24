@@ -123,6 +123,13 @@ public class ModuleButton
         }
     }
 
+    public void clearInputFocus() {
+        for (Item item : this.items) {
+            if (item instanceof StringButton stringButton) stringButton.isListening = false;
+            if (item instanceof BindButton bindButton) bindButton.isListening = false;
+        }
+    }
+
     @Override
     public void update() {
         // Keep child setting visibility current even while the module's settings are collapsed.
