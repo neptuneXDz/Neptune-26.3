@@ -99,9 +99,13 @@ public class HudEditorScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
         if (verticalAmount != 0) {
-            int offset = verticalAmount < 0 ? -10 : 10;
-            this.components.forEach(component -> component.setY(component.getY() + offset));
-            return true;
+            for (int i = this.components.size() - 1; i >= 0; i--) {
+                Widget component = this.components.get(i);
+                if (component.isMouseOverPanel((int) mouseX, (int) mouseY)) {
+                    component.scrollPanel(verticalAmount < 0 ? 10 : -10);
+                    return true;
+                }
+            }
         }
         return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
     }
