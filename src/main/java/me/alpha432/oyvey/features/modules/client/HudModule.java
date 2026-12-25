@@ -25,18 +25,23 @@ public abstract class HudModule extends Module {
     }
 
     public float getX() {
-        return mc.getWindow().getGuiScaledWidth() * pos.getValue().x();
+        float screenWidth = mc.getWindow().getGuiScaledWidth();
+        float x = screenWidth * pos.getValue().x();
+        // Keep HUD elements visible if the window or GUI scale changes after saving a layout.
+        return clamp(x, 0, Math.max(0, screenWidth - width));
     }
 
     public float getY() {
-        float heightWithChat = mc.getWindow().getGuiScaledHeight() - 14;
-        float baseY = mc.getWindow().getGuiScaledHeight() * pos.getValue().y();
+        float screenHeight = mc.getWindow().getGuiScaledHeight();
+        float heightWithChat = screenHeight - 14;
+        float baseY = screenHeight * pos.getValue().y();
         float combined = baseY + getHeight();
 
         if (mc.gui.screen() instanceof ChatScreen) {
             baseY = Math.min(combined, heightWithChat) - getHeight();
         }
-        return baseY;
+        // Apply bounds after the chat adjustment so the element remains on-screen at every GUI scale.
+        return clamp(baseY, 0, Math.max(0, screenHeight - height));
     }
 
     @Subscribe
