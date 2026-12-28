@@ -6,7 +6,7 @@
   "mixins": [
     "network.MixinConnection"
   ],
-  "client": [
+  "client": [\n    "crashguard.CrashGuardParticleMixin",
     "entity.MixinAbstractClientPlayer",
     "entity.MixinClientPlayerEntity",
     "input.MixinKeyboardHandler",
