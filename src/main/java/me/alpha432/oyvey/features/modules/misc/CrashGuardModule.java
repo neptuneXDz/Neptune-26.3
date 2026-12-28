@@ -71,8 +71,7 @@ public final class CrashGuardModule extends Module {
         } else if (packet instanceof ClientboundExplodePacket explosion) {
             if (!safeExplosion(explosion)) event.cancel();
         } else {
-            String packetName = packet.getClass().getSimpleName();
-            if (packetName.contains("Particle") && !allowPacket(true)) event.cancel();
+            if (packetName.contains("particle") && !allowPacket(true)) event.cancel();
         }
     }
 
