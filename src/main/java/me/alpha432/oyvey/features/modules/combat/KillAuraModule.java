@@ -18,13 +18,16 @@ public class KillAuraModule extends Module {
     private final Setting<Float> range = num("Range", 3f, 1f, 6f);
     private final Setting<Boolean> onlyWeapon = bool("OnlyWeapon", false);
     private final Setting<Boolean> sync = bool("MovementSync", false);
+    private final Setting<Boolean> lineOfSight = bool("LineOfSight", true);
+    private final Setting<Boolean> targetInvisibles = bool("TargetInvisibles", false);
 
     public KillAuraModule() {
-        super("KillAura", "Attacks nearby players.", Category.COMBAT);
+        super("KillAura", "Automatically attacks valid nearby player targets.", Category.COMBAT);
     }
 
-    @Subscribe public void onPreTick(TickEvent.Pre event) {
-        if (isOnCooldown())
+    @Subscribe
+    public void onPreTick(TickEvent.Pre event) {
+        if (nullCheck() || isOnCooldown())
             return;
 
         if (onlyWeapon.getValue() && !isHoldingWeapon())
@@ -45,10 +48,23 @@ public class KillAuraModule extends Module {
     }
 
     private void attack(Entity entity) {
-        if (nullCheck() || !entity.isAlive() || entity.isRemoved() || entity.distanceTo(mc.player) > range.getValue())
+        if (nullCheck() || !isValidTarget(entity))
             return;
+
         mc.gameMode.attack(mc.player, entity);
         mc.player.swing(InteractionHand.MAIN_HAND, mc.player.getMainHandItem().getAttackAnimation(), true);
+    }
+
+    private boolean isValidTarget(Entity entity) {
+        if (entity == null || entity == mc.player || !entity.isAlive() || entity.isRemoved())
+            return false;
+        if (entity.distanceTo(mc.player) > range.getValue())
+            return false;
+        if (entity instanceof Player player && OyVey.friendManager.isFriend(player))
+            return false;
+        if (!targetInvisibles.getValue() && entity.isInvisible())
+            return false;
+        return !lineOfSight.getValue() || mc.player.hasLineOfSight(entity);
     }
 
     private boolean isOnCooldown() {
@@ -66,11 +82,14 @@ public class KillAuraModule extends Module {
         Player target = null;
         float min = range.getValue();
         for (Player entity : mc.level.players()) {
+            if (!isValidTarget(entity))
+                continue;
+
             float dist = entity.distanceTo(mc.player);
-            if (entity == mc.player || dist > min) continue;
-            if (OyVey.friendManager.isFriend(entity)) continue;
-            target = entity;
-            min = dist;
+            if (dist < min) {
+                target = entity;
+                min = dist;
+            }
         }
         return target;
     }
