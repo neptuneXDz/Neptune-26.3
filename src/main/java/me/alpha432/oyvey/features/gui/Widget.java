@@ -83,6 +83,13 @@ public class Widget extends Feature {
         this.context = context;
         // Refresh conditional setting visibility before measuring or drawing the panel.
         for (Item item : this.items) item.update();
+
+        // Keep the panel header reachable if the window is resized or the GUI scale changes.
+        int screenWidth = context.guiWidth();
+        int screenHeight = context.guiHeight();
+        this.x = clamp(this.x, 0, Math.max(0, screenWidth - this.width));
+        this.y = clamp(this.y, 22, Math.max(22, screenHeight - 18));
+
         this.drag(mouseX, mouseY);
         this.scrollOffset = clamp(this.scrollOffset, 0, this.getMaxScroll());
         if (this.scrollDragging && this.getMaxScroll() > 0) {
