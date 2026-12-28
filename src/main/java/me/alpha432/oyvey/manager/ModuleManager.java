@@ -22,6 +22,7 @@ import me.alpha432.oyvey.features.modules.hud.FpsHudModule;
 import me.alpha432.oyvey.features.modules.hud.WatermarkHudModule;
 import me.alpha432.oyvey.features.modules.misc.MCFModule;
 import me.alpha432.oyvey.features.modules.misc.CrashGuardModule;
+import me.alpha432.oyvey.features.modules.misc.AreaToolsModule;
 import me.alpha432.oyvey.features.modules.movement.FastAccelModule;
 import me.alpha432.oyvey.features.modules.movement.AutoSprintModule;
 import me.alpha432.oyvey.features.modules.movement.ReverseStepModule;
@@ -56,6 +57,7 @@ public class ModuleManager implements Jsonable, Util {
         register(new CriticalsModule());
         register(new MCFModule());
         register(new CrashGuardModule());
+        register(new AreaToolsModule());
         register(new StepModule());
         register(new ReverseStepModule());
         register(new FastPlaceModule());
