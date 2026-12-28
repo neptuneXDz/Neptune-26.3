@@ -18,7 +18,11 @@
     "render.MixinLevelRenderer",
     "render.gui.MixinCommandSuggestions",
     "render.gui.MixinGui",
-    "MixinMinecraft"
+    "MixinMinecraft",
+    "crashguard.CrashGuardChatMixin",
+    "crashguard.CrashGuardSoundMixin",
+    "crashguard.CrashGuardFireworkMixin",
+    "crashguard.CrashGuardResourcePackMixin"
   ],
   "injectors": {
     "defaultRequire": 1
