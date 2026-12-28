@@ -32,6 +32,8 @@ public final class CrashGuardModule extends Module {
     public final Setting<Integer> maxTextCharacters = num("MaxTextCharacters", 32768, 1024, 262144);
     public final Setting<Integer> maxPackEntries = num("MaxResourcePackEntries", 4096, 128, 16384);
     public final Setting<Integer> maxPackMiB = num("MaxResourcePackMiB", 256, 16, 1024);
+    public final Setting<Integer> uiPackets = num("UiPacketsPerSecond", 120, 10, 1000);
+    public final Setting<Integer> mapPackets = num("MapPacketsPerSecond", 20, 1, 200);
 
     private long packetWindowStart;
     private int particlePacketCount;
@@ -40,6 +42,9 @@ public final class CrashGuardModule extends Module {
     private int explosionEffectCount;
     private long effectWindowStart;
     private int particleEffectCount;
+    private long uiWindowStart;
+    private int uiPacketCount;
+    private int mapPacketCount;
 
     public CrashGuardModule() {
         super("CrashGuard", "Protects against cosmetic floods, unsafe numeric packets, complex chat and hostile resource packs", Category.MISC);
@@ -50,6 +55,10 @@ public final class CrashGuardModule extends Module {
     public void onPacketReceive(PacketEvent.Receive event) {
         Packet<?> packet = event.getPacket();
         if (packet == null) return;
+
+        String packetName = packet.getClass().getSimpleName().toLowerCase(java.util.Locale.ROOT);
+        if (isUiStatePacket(packetName) && !allowUiPacket(false)) { event.cancel(); return; }
+        if (packetName.contains("mapitemdata") && !allowUiPacket(true)) { event.cancel(); return; }
 
         if (packet instanceof net.minecraft.network.protocol.BundlePacket bundle) {
             if (!CrashGuardNetworkBudget.allowBundle(((me.alpha432.oyvey.mixin.crashguard.CrashGuardBundlePacketAccessor) bundle).neptunia$getPackets())) event.cancel();
@@ -65,6 +74,28 @@ public final class CrashGuardModule extends Module {
             String packetName = packet.getClass().getSimpleName();
             if (packetName.contains("Particle") && !allowPacket(true)) event.cancel();
         }
+    }
+
+    private static boolean isUiStatePacket(String name) {
+        return name.contains("title") || name.contains("subtitle") || name.contains("actionbar")
+                || name.contains("boss") || name.contains("scoreboard") || name.contains("objective")
+                || name.contains("team") || name.contains("advancement") || name.contains("recipe");
+    }
+
+    private synchronized boolean allowUiPacket(boolean map) {
+        long now = System.nanoTime();
+        if (uiWindowStart == 0L || now - uiWindowStart >= WINDOW_NANOS || now < uiWindowStart) {
+            uiWindowStart = now;
+            uiPacketCount = mapPacketCount = 0;
+        }
+        if (map) {
+            if (mapPacketCount >= mapPackets.getValue()) return false;
+            mapPacketCount++;
+        } else {
+            if (uiPacketCount >= uiPackets.getValue()) return false;
+            uiPacketCount++;
+        }
+        return true;
     }
 
     private static boolean safeSound(float volume, float pitch, double x, double y, double z) {
@@ -176,8 +207,8 @@ public final class CrashGuardModule extends Module {
     @Override
     public void onDisable() {
         synchronized (this) {
-            packetWindowStart = effectWindowStart = 0L;
-            particlePacketCount = soundPacketCount = chatCount = explosionEffectCount = particleEffectCount = 0;
+            packetWindowStart = effectWindowStart = uiWindowStart = 0L;
+            particlePacketCount = soundPacketCount = chatCount = explosionEffectCount = particleEffectCount = uiPacketCount = mapPacketCount = 0;
         }
     }
 }
