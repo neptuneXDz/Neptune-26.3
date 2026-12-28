@@ -29,11 +29,10 @@ Run:
 
 The distributable JAR will be written to `build/libs/` after a successful build.
 
-## Credits and licence
+## Licence
 
-Neptunia contains code derived from OyVey Ported. The upstream project is licensed under the MIT License. The original copyright and licence notice is preserved in [LICENSE](LICENSE).
+Neptunia is distributed under the GNU General Public License v3.0 (GPL-3.0-only). See [LICENSE](LICENSE).
 
-Original contributors:
-- 3arthqu4ke
-- alpha432
-- cattyn
+Neptunia is based on OyVey Ported. Portions derived from OyVey Ported retain the original MIT copyright and licence notices; the upstream MIT licence is preserved at [LICENSES/OYVEY-MIT.txt](LICENSES/OYVEY-MIT.txt). Other third-party components retain their respective notices and licence terms.
+
+Modified versions must be identified as modified, and the corresponding source must be provided as required by GPL-3.0.
