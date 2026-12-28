@@ -51,7 +51,9 @@ public final class CrashGuardModule extends Module {
         Packet<?> packet = event.getPacket();
         if (packet == null) return;
 
-        if (packet instanceof ClientboundSoundPacket sound) {
+        if (packet instanceof net.minecraft.network.protocol.BundlePacket bundle) {
+            if (!CrashGuardNetworkBudget.allowBundle(((me.alpha432.oyvey.mixin.crashguard.CrashGuardBundlePacketAccessor) bundle).neptunia$getPackets())) event.cancel();
+        } else if (packet instanceof ClientboundSoundPacket sound) {
             if (!safeSound(sound.getVolume(), sound.getPitch(), sound.getX(), sound.getY(), sound.getZ())
                     || !allowPacket(false)) event.cancel();
         } else if (packet instanceof ClientboundSoundEntityPacket sound) {

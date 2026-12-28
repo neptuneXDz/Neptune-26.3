@@ -22,7 +22,10 @@
     "crashguard.CrashGuardChatMixin",
     "crashguard.CrashGuardSoundMixin",
     "crashguard.CrashGuardFireworkMixin",
-    "crashguard.CrashGuardResourcePackMixin"
+    "crashguard.CrashGuardResourcePackMixin",
+    "crashguard.CrashGuardCompressionMixin",
+    "crashguard.CrashGuardProjectileRenderMixin",
+    "crashguard.CrashGuardBundlePacketAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
