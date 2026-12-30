@@ -57,8 +57,10 @@ public class ModuleButton
     public void drawScreen(GuiGraphics context, int mouseX, int mouseY, float partialTicks) {
         super.drawScreen(context, mouseX, mouseY, partialTicks);
         if (!this.items.isEmpty()) {
+            context.drawString(mc.font, this.subOpen ? "⌄" : "›",
+                    (int) (this.x + this.width - 19), (int) this.y + 3, 0xFF9AAAC0);
             if (this.subOpen) {
-                int settingsHeight = 16;
+                int settingsHeight = 20;
                 for (Item item : this.items) {
                     if (!item.isHidden()) settingsHeight += item.getHeight() + 1;
                 }
@@ -66,7 +68,9 @@ public class ModuleButton
                         (int) (this.y + settingsHeight), 0xFF101722);
                 context.fill((int) this.x, (int) (this.y + 14), (int) (this.x + this.width),
                         (int) (this.y + 15), 0xFF34445B);
-                float height = 16.0f;
+                context.drawString(mc.font, "SETTINGS", (int) this.x + 7, (int) this.y + 17,
+                        0xFF71849D);
+                float height = 20.0f;
                 for (Item item : this.items) {
                     if (!item.isHidden()) {
                         item.setLocation(this.x + 1.0f, this.y + height);
@@ -133,7 +137,7 @@ public class ModuleButton
     @Override
     public int getHeight() {
         if (this.subOpen) {
-            int height = 16;
+            int height = 20;
             for (Item item : this.items) {
                 if (item.isHidden()) continue;
                 height += item.getHeight() + 1;
