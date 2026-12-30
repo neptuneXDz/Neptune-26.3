@@ -17,7 +17,7 @@ public class MCFModule extends Module {
 
     @Override
     public void onTick() {
-        if (mc.screen != null) {
+        if (mc.gui.screen() != null) {
             pressed = false;
             return;
         }
