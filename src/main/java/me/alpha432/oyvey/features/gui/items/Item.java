@@ -5,8 +5,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.awt.*;
 
-public class Item
-        extends Feature {
+public class Item extends Feature {
     protected float x;
     protected float y;
     protected int width;
@@ -22,63 +21,35 @@ public class Item
         this.y = y;
     }
 
-    public void drawScreen(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTicks) {
-    }
+    public void drawScreen(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTicks) {}
+    public void mouseClicked(int mouseX, int mouseY, int mouseButton) {}
+    public void mouseReleased(int mouseX, int mouseY, int releaseButton) {}
+    public void update() {}
+    public void onKeyTyped(String typedChar, int keyCode) {}
+    public void onKeyPressed(int key) {}
 
-    public void mouseClicked(int mouseX, int mouseY, int mouseButton) {
-    }
-
-    public void mouseReleased(int mouseX, int mouseY, int releaseButton) {
-    }
-
-    public void update() {
-    }
-
-    public void onKeyTyped(String typedChar, int keyCode) {
-    }
-
-    public void onKeyPressed(int key) {
-    }
-
-    public float getX() {
-        return this.x;
-    }
-
-    public float getY() {
-        return this.y;
-    }
-
-    public int getWidth() {
-        return this.width;
-    }
-
-    public void setWidth(int width) {
-        this.width = width;
-    }
-
-    public int getHeight() {
-        return this.height;
-    }
-
-    public void setHeight(int height) {
-        this.height = height;
-    }
-
-    public boolean isHidden() {
-        return this.hidden;
-    }
-
+    public float getX() { return this.x; }
+    public float getY() { return this.y; }
+    public int getWidth() { return this.width; }
+    public void setWidth(int width) { this.width = width; }
+    public int getHeight() { return this.height; }
+    public void setHeight(int height) { this.height = height; }
+    public boolean isHidden() { return this.hidden; }
     public boolean setHidden(boolean hidden) {
         this.hidden = hidden;
         return this.hidden;
     }
 
-    protected void drawString(GuiGraphicsExtractor context, String text, double x, double y, Color color) {
-        text(context, text, x, y, color.getRGB());
+    protected void text(GuiGraphicsExtractor context, String value, double x, double y, int color) {
+        context.text(mc.font, value, (int) x, (int) y, color, false);
     }
 
-    protected void drawString(GuiGraphicsExtractor context, String text, double x, double y, int color) {
-        context.text(mc.font, text, (int) x, (int) y, color);
+    protected void drawString(GuiGraphicsExtractor context, String value, double x, double y, Color color) {
+        text(context, value, x, y, color.getRGB());
+    }
+
+    protected void drawString(GuiGraphicsExtractor context, String value, double x, double y, int color) {
+        text(context, value, x, y, color);
     }
 
     public boolean isHovering(int mouseX, int mouseY) {
