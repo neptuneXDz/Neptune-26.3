@@ -95,6 +95,23 @@ public class Widget
             }
         }
 
+        int screenHeight = mc.getWindow().getGuiScaledHeight();
+        int trackTop = this.y + this.height + 3;
+        int trackBottom = screenHeight - 4;
+        int trackHeight = Math.max(0, trackBottom - trackTop);
+        int contentHeight = (int) this.getTotalItemHeight();
+        int viewportHeight = Math.max(0, screenHeight - this.y - this.height - 12);
+        if (this.open && contentHeight > viewportHeight && trackHeight > 0) {
+            int thumbHeight = Math.max(12, trackHeight * viewportHeight / Math.max(1, contentHeight));
+            thumbHeight = Math.min(trackHeight, thumbHeight);
+            int maxScroll = Math.max(1, contentHeight - viewportHeight);
+            int thumbY = trackTop + (trackHeight - thumbHeight) * this.scrollOffset / maxScroll;
+            context.fill(this.x + this.width - 3, trackTop, this.x + this.width - 1,
+                    trackBottom, 0x663A465B);
+            context.fill(this.x + this.width - 3, thumbY, this.x + this.width - 1,
+                    thumbY + thumbHeight, accent);
+        }
+
         ScissorUtil.disable(context);
     }
 
