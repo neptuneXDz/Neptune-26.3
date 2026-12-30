@@ -86,9 +86,13 @@ public class ModuleButton
 
     @Override
     public void mouseClicked(int mouseX, int mouseY, int mouseButton) {
-        super.mouseClicked(mouseX, mouseY, mouseButton);
+        boolean overModuleRow = mouseX >= this.x && mouseX <= this.x + this.width
+                && mouseY >= this.y && mouseY < this.y + 14;
+        if (overModuleRow) {
+            super.mouseClicked(mouseX, mouseY, mouseButton);
+        }
         if (!this.items.isEmpty()) {
-            if (mouseButton == 1 && this.isHovering(mouseX, mouseY)) {
+            if (mouseButton == 1 && overModuleRow) {
                 this.subOpen = !this.subOpen;
                 mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1f));
             }
