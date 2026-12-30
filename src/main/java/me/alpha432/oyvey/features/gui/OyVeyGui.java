@@ -123,7 +123,9 @@ public class OyVeyGui extends Screen {
         context.fill(0, 0, context.guiWidth(), 32, new Color(15, 18, 27, 245).getRGB());
         context.fill(0, 31, context.guiWidth(), 32, new Color(72, 105, 190, 210).getRGB());
         context.drawString(this.font, "NEPTUNIA", 16, 11, 0xFFF2F5FF, false);
-        context.drawString(this.font, "CLIENT  /  MODULES", 91, 11, 0xFF8994AA, false);
+        if (this.width >= 360) {
+            context.drawString(this.font, "CLIENT  /  MODULES", 91, 11, 0xFF8994AA, false);
+        }
 
         int searchWidth = getSearchWidth();
         int searchX = getSearchX();
