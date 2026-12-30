@@ -193,7 +193,8 @@ public class OyVeyGui extends Screen {
             int amount = verticalAmount < 0 ? 12 : -12;
             boolean overPanel = false;
             for (Widget panel : this.widgets) {
-                if (mouseX >= panel.getX() && mouseX <= panel.getX() + panel.getWidth()
+                if (panel.isOpen()
+                        && mouseX >= panel.getX() && mouseX <= panel.getX() + panel.getWidth()
                         && mouseY >= panel.getY() + panel.getHeight() && mouseY <= this.height) {
                     panel.scrollBy(amount);
                     overPanel = true;
