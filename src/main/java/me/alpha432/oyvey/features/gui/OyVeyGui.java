@@ -2,6 +2,7 @@ package me.alpha432.oyvey.features.gui;
 
 import me.alpha432.oyvey.OyVey;
 import me.alpha432.oyvey.features.Feature;
+import me.alpha432.oyvey.features.gui.items.Item;
 import me.alpha432.oyvey.features.gui.items.buttons.ModuleButton;
 import me.alpha432.oyvey.features.modules.Module;
 import net.minecraft.client.Minecraft;
@@ -11,6 +12,7 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import org.lwjgl.glfw.GLFW;
 
 import java.awt.*;
 import java.util.ArrayList;
@@ -26,22 +28,21 @@ public class OyVeyGui extends Screen {
 
     private Screen lastScreen;
     private final ArrayList<Widget> widgets = new ArrayList<>();
+    private String search = "";
 
     public OyVeyGui() {
-        super(Component.literal("OyVey"));
+        super(Component.literal("Neptunia"));
         setInstance();
         load();
     }
 
     public static OyVeyGui getInstance() {
-        if (INSTANCE == null) {
-            INSTANCE = new OyVeyGui();
-        }
+        if (INSTANCE == null) INSTANCE = new OyVeyGui();
         return INSTANCE;
     }
 
     public static OyVeyGui getClickGui() {
-        return OyVeyGui.getInstance();
+        return getInstance();
     }
 
     public static void open(Screen previous) {
@@ -62,17 +63,43 @@ public class OyVeyGui extends Screen {
     }
 
     private void load() {
-        int x = -84;
+        int count = 0;
         for (Module.Category category : OyVey.moduleManager.getCategories()) {
             if (category == Module.Category.HUD) continue;
-            Widget panel = new Widget(category.getName(), x += 90, 4, true);
+            Widget panel = new Widget(category.getName(), 0, 38, true);
+            panel.setWidth(132);
             OyVey.moduleManager.stream()
                     .filter(m -> m.getCategory() == category && !m.hidden)
                     .map(ModuleButton::new)
                     .forEach(panel::addButton);
             this.widgets.add(panel);
+            count++;
         }
-        this.widgets.forEach(components -> components.getItems().sort(Comparator.comparing(Feature::getName)));
+        this.widgets.forEach(panel -> panel.getItems().sort(Comparator.comparing(Feature::getName)));
+        layoutPanels();
+        applySearch();
+    }
+
+    private void layoutPanels() {
+        int width = 132;
+        int gap = 8;
+        int total = this.widgets.size() * width + Math.max(0, this.widgets.size() - 1) * gap;
+        int start = Math.max(12, (this.width - total) / 2);
+        for (int i = 0; i < this.widgets.size(); i++) {
+            Widget panel = this.widgets.get(i);
+            panel.setX(start + i * (width + gap));
+            panel.setY(Math.max(38, Math.min(panel.getY(), this.height - 80)));
+            panel.setWidth(width);
+        }
+    }
+
+    private void applySearch() {
+        String query = this.search.toLowerCase(java.util.Locale.ROOT);
+        for (Widget panel : this.widgets) {
+            for (Item item : panel.getItems()) {
+                item.setHidden(!query.isEmpty() && !item.getName().toLowerCase(java.util.Locale.ROOT).contains(query));
+            }
+        }
     }
 
     @Override
@@ -83,41 +110,72 @@ public class OyVeyGui extends Screen {
             context.nextStratum();
         }
 
-        context.fill(0, 0, context.guiWidth(), context.guiHeight(), new Color(0, 0, 0, 120).hashCode());
-        this.widgets.forEach(components -> components.drawScreen(context, mouseX, mouseY, delta));
+        context.fill(0, 0, context.guiWidth(), context.guiHeight(), new Color(8, 10, 16, 205).getRGB());
+        context.fill(0, 0, context.guiWidth(), 32, new Color(15, 18, 27, 245).getRGB());
+        context.fill(0, 31, context.guiWidth(), 32, new Color(72, 105, 190, 210).getRGB());
+        context.drawString(this.font, "NEPTUNIA", 16, 11, 0xFFF2F5FF, false);
+        context.drawString(this.font, "CLIENT  /  MODULES", 91, 11, 0xFF8994AA, false);
+
+        int searchWidth = 170;
+        int searchX = context.guiWidth() - searchWidth - 14;
+        context.fill(searchX, 7, searchX + searchWidth, 25, new Color(31, 36, 49, 255).getRGB());
+        context.drawString(this.font, this.search.isEmpty() ? "Search modules..." : this.search, searchX + 7, 12,
+                this.search.isEmpty() ? 0xFF7F899D : 0xFFE8EDFA, false);
+        context.drawString(this.font, "RIGHT SHIFT  •  CLOSE", 16, context.guiHeight() - 14, 0xFF737E92, false);
+
+        this.widgets.forEach(panel -> panel.drawScreen(context, mouseX, mouseY, delta));
+    }
+
+    @Override
+    public void resize(Minecraft minecraft, int width, int height) {
+        super.resize(minecraft, width, height);
+        layoutPanels();
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-        this.widgets.forEach(components -> components.mouseClicked((int) click.x(), (int) click.y(), click.button()));
+        this.widgets.forEach(panel -> panel.mouseClicked((int) click.x(), (int) click.y(), click.button()));
         return super.mouseClicked(click, doubled);
     }
 
     @Override
     public boolean mouseReleased(MouseButtonEvent click) {
-        this.widgets.forEach(components -> components.mouseReleased((int) click.x(), (int) click.y(), click.button()));
+        this.widgets.forEach(panel -> panel.mouseReleased((int) click.x(), (int) click.y(), click.button()));
         return super.mouseReleased(click);
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-        if (verticalAmount < 0) {
-            this.widgets.forEach(component -> component.setY(component.getY() - 10));
-        } else if (verticalAmount > 0) {
-            this.widgets.forEach(component -> component.setY(component.getY() + 10));
+        if (verticalAmount != 0) {
+            int amount = verticalAmount < 0 ? -12 : 12;
+            this.widgets.stream()
+                    .filter(panel -> mouseX >= panel.getX() && mouseX <= panel.getX() + panel.getWidth())
+                    .forEach(panel -> panel.setY(Math.max(38, Math.min(this.height - 60, panel.getY() + amount))));
+            return true;
         }
         return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
     }
 
     @Override
     public boolean keyPressed(KeyEvent input) {
-        this.widgets.forEach(component -> component.onKeyPressed(input.input()));
+        if (input.input() == GLFW.GLFW_KEY_BACKSPACE && !this.search.isEmpty()) {
+            this.search = this.search.substring(0, this.search.length() - 1);
+            applySearch();
+            return true;
+        }
+        this.widgets.forEach(panel -> panel.onKeyPressed(input.input()));
         return super.keyPressed(input);
     }
 
     @Override
     public boolean charTyped(CharacterEvent input) {
-        this.widgets.forEach(component -> component.onKeyTyped(input.codepointAsString(), input.modifiers()));
+        String typed = input.codepointAsString();
+        if (!typed.isEmpty() && typed.chars().noneMatch(Character::isISOControl)) {
+            this.search += typed;
+            applySearch();
+            return true;
+        }
+        this.widgets.forEach(panel -> panel.onKeyTyped(typed, input.modifiers()));
         return super.charTyped(input);
     }
 
@@ -125,9 +183,10 @@ public class OyVeyGui extends Screen {
     public boolean isPauseScreen() {
         return false;
     }
+
     @Override
     public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
-    }//ignore 1.21.8 blur thing
+    }
 
     public final ArrayList<Widget> getComponents() {
         return this.widgets;
