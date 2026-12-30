@@ -78,7 +78,7 @@ public class Widget
         ScissorUtil.enable(context, x, y + height, x + width, mc.getWindow().getGuiScaledHeight());
 
         if (this.open) {
-            float y = (float) (this.getY() + this.getHeight()) - 3.0f - this.scrollOffset;
+            float y = (float) (this.getY() + this.getHeight()) + 1.0f - this.scrollOffset;
             for (Item item : this.getItems()) {
                 if (item.isHidden()) continue;
                 item.setLocation((float) this.x + 2.0f, y);
