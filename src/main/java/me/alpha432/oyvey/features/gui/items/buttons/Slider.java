@@ -67,7 +67,7 @@ public class Slider extends Button {
         if (!isListening) return;
 
         for (char c : typedChar.toCharArray()) {
-            if (canAppend(c)) {
+            if (input.length() < 32 && canAppend(c)) {
                 input.append(Character.toLowerCase(c));
             }
         }
@@ -177,9 +177,15 @@ public class Slider extends Button {
     }
 
     private void setSettingFromX(int mouseX) {
-        double percent = Math.clamp(((double) mouseX - this.x) / (this.width + 7.4), 0.0,1.0);
+        if (!Double.isFinite(difference) || difference <= 0.0) {
+            return;
+        }
 
+        double percent = Math.clamp(((double) mouseX - this.x) / (this.width + 7.4), 0.0, 1.0);
         double result = min.doubleValue() + difference * percent;
+        if (!Double.isFinite(result)) {
+            return;
+        }
 
         if (setting.getValue() instanceof Double) {
             setting.setValue(Math.round(result * 10.0) / 10.0);
