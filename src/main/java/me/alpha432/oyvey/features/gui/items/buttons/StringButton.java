@@ -14,6 +14,7 @@ import org.lwjgl.glfw.GLFW;
 
 public class StringButton
         extends Button {
+    private static final int MAX_INPUT_LENGTH = 128;
     private static final Timer idleTimer = new Timer();
     private static boolean idle;
     private final Setting<String> setting;
@@ -54,9 +55,18 @@ public class StringButton
 
     @Override
     public void onKeyTyped(String typedChar, int keyCode) {
-        if (this.isListening) {
-            this.setString(this.currentString.string() + typedChar);
+        if (!this.isListening || typedChar == null || typedChar.isEmpty()) {
+            return;
         }
+
+        StringBuilder updated = new StringBuilder(this.currentString.string());
+        for (int i = 0; i < typedChar.length() && updated.length() < MAX_INPUT_LENGTH; i++) {
+            char character = typedChar.charAt(i);
+            if (!Character.isISOControl(character)) {
+                updated.append(character);
+            }
+        }
+        this.setString(updated.toString());
     }
 
     @Override
