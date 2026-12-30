@@ -5,7 +5,6 @@ import me.alpha432.oyvey.features.commands.Command;
 import me.alpha432.oyvey.features.modules.Module;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import org.lwjgl.glfw.GLFW;
 
 import static me.alpha432.oyvey.util.chat.SimpleSignature.from;
 
@@ -23,7 +22,7 @@ public class MCFModule extends Module {
             return;
         }
 
-        if (GLFW.glfwGetMouseButton(mc.getWindow().handle(), 2) == 1) {
+        if (mc.mouseHandler.isMiddlePressed()) {
             if (!pressed) click();
             pressed = true;
         } else {
