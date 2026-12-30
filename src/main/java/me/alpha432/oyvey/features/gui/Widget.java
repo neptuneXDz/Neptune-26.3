@@ -46,8 +46,14 @@ public class Widget
         int screenHeight = mc.getWindow().getGuiScaledHeight();
         int nextX = this.x2 + mouseX;
         int nextY = this.y2 + mouseY;
+        int visibleHeight = this.height;
+        if (this.open) {
+            visibleHeight += Math.min((int) this.getTotalItemHeight(),
+                    Math.max(0, screenHeight - 32 - this.height));
+        }
+        int maxY = Math.max(32, screenHeight - visibleHeight);
         this.x = Math.max(0, Math.min(nextX, Math.max(0, screenWidth - this.width)));
-        this.y = Math.max(32, Math.min(nextY, Math.max(32, screenHeight - this.height)));
+        this.y = Math.max(32, Math.min(nextY, maxY));
     }
 
     public void drawScreen(GuiGraphics context, int mouseX, int mouseY, float partialTicks) {
