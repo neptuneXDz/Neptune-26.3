@@ -63,12 +63,18 @@ public class StringButton
     public void onKeyPressed(int key) {
         if (isListening) {
             switch (key) {
-                case GLFW.GLFW_KEY_ENTER: {
+                case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER: {
                     this.enterString();
                     break;
                 }
                 case GLFW.GLFW_KEY_BACKSPACE: {
                     this.setString(StringButton.removeLastChar(this.currentString.string()));
+                    break;
+                }
+                case GLFW.GLFW_KEY_ESCAPE: {
+                    this.isListening = false;
+                    this.setString("");
+                    break;
                 }
             }
         }
