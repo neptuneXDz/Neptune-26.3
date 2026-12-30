@@ -56,6 +56,7 @@ public class OyVeyGui extends Screen {
     public void onClose() {
         Screen previous = this.lastScreen;
         this.lastScreen = null;
+        this.minecraft.onTextInputFocusChange(this, false);
         this.minecraft.gui.setScreen(previous);
     }
 
@@ -172,7 +173,8 @@ public class OyVeyGui extends Screen {
         int searchWidth = getSearchWidth();
         boolean inSearch = click.x() >= searchX && click.x() <= searchX + searchWidth && click.y() >= 7 && click.y() <= 25;
         boolean clearSearch = inSearch && click.x() >= searchX + searchWidth - 23;
-        this.searchFocused = click.button() == 1 && inSearch;
+        this.searchFocused = click.button() == InputConstants.MOUSE_BUTTON_LEFT && inSearch;
+        this.minecraft.onTextInputFocusChange(this, this.searchFocused);
         if (click.button() == 1 && clearSearch && !this.search.isEmpty()) {
             this.search = "";
             applySearch();
@@ -209,6 +211,7 @@ public class OyVeyGui extends Screen {
     public boolean keyPressed(KeyEvent input) {
         if (this.searchFocused && input.key() == InputConstants.KEY_ESCAPE) {
             this.searchFocused = false;
+            this.minecraft.onTextInputFocusChange(this, false);
             return super.keyPressed(input);
         }
         if (this.searchFocused) {
