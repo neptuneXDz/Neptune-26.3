@@ -61,11 +61,11 @@ loom {
 
 dependencies {
     minecraft("com.mojang:minecraft:$minecraft_version")
-    implementation("net.fabricmc:fabric-loader:$loader_version")
-    implementation("net.fabricmc.fabric-api:fabric-api:$fabric_version")
+    modImplementation("net.fabricmc:fabric-loader:$loader_version")
+    modImplementation("net.fabricmc.fabric-api:fabric-api:$fabric_version")
 
-    include(implementation("com.github.cattyngmd.catformat:catformat-core:$catformat_version")!!)
-    include(implementation("com.github.cattyngmd.catformat:catformat-fabric:$catformat_version")!!)
+    include(modImplementation("com.github.cattyngmd.catformat:catformat-core:$catformat_version")!!)
+    include(modImplementation("com.github.cattyngmd.catformat:catformat-fabric:$catformat_version")!!)
 }
 
 tasks.processResources {
