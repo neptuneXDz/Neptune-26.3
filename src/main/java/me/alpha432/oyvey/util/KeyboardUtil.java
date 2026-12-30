@@ -49,8 +49,11 @@ public class KeyboardUtil {
 
     public static Iterable<String> iterateKeys() {
         List<String> keys = new ArrayList<>();
-        for (InputConstants.Key key : InputConstants.Type.KEYSYM.map.values())
-            keys.add(getKeyName(key));
+        for (int code = 0; code < 512; code++) {
+            InputConstants.Key key = InputConstants.getKey(new KeyEvent(code, 0, 0));
+            String name = getKeyName(key);
+            if (!name.isBlank() && !name.equals("UNKNOWN")) keys.add(name);
+        }
         for (int i = 1; i <= 9; i++) {
             keys.add("MOUSE" + i);
         }
