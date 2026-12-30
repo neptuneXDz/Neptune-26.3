@@ -48,7 +48,7 @@ public class Bind implements Util {
     public boolean isDown() {
         if (this.isEmpty()) return false;
         if (this.key < -1) return switch (-this.key - 2) { case 0 -> mc.mouseHandler.isLeftPressed(); case 1 -> mc.mouseHandler.isRightPressed(); case 2 -> mc.mouseHandler.isMiddlePressed(); default -> false; };
-        return InputConstants.isKeyDown(mc.getWindow().handle(), this.getKey());
+        return InputConstants.isKeyDown(this.getKey());
     }
 
     private String capitalise(String str) {
