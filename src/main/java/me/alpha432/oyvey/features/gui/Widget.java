@@ -42,8 +42,12 @@ public class Widget
         if (!this.drag) {
             return;
         }
-        this.x = this.x2 + mouseX;
-        this.y = this.y2 + mouseY;
+        int screenWidth = mc.getWindow().getGuiScaledWidth();
+        int screenHeight = mc.getWindow().getGuiScaledHeight();
+        int nextX = this.x2 + mouseX;
+        int nextY = this.y2 + mouseY;
+        this.x = Math.max(0, Math.min(nextX, Math.max(0, screenWidth - this.width)));
+        this.y = Math.max(32, Math.min(nextY, Math.max(32, screenHeight - this.height)));
     }
 
     public void drawScreen(GuiGraphics context, int mouseX, int mouseY, float partialTicks) {
