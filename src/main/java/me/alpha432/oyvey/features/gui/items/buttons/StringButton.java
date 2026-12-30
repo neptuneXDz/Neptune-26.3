@@ -10,7 +10,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 public class StringButton
         extends Button {
@@ -73,15 +73,15 @@ public class StringButton
     public void onKeyPressed(int key) {
         if (isListening) {
             switch (key) {
-                case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER: {
+                case InputConstants.KEY_RETURN: {
                     this.enterString();
                     break;
                 }
-                case GLFW.GLFW_KEY_BACKSPACE: {
+                case InputConstants.KEY_BACKSPACE: {
                     this.setString(StringButton.removeLastChar(this.currentString.string()));
                     break;
                 }
-                case GLFW.GLFW_KEY_ESCAPE: {
+                case InputConstants.KEY_ESCAPE: {
                     this.isListening = false;
                     this.setString("");
                     break;
