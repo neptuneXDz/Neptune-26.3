@@ -128,7 +128,7 @@ public class ModuleManager implements Jsonable, Util {
 
     public void onKeyPressed(int key) {
         if (key <= 0) return;
-        if (mc.screen instanceof TitleScreen || mc.screen instanceof JoinMultiplayerScreen) {
+        if (mc.gui.screen() instanceof TitleScreen || mc.screen instanceof JoinMultiplayerScreen) {
             if (ClickGuiModule.getInstance().getBind().getKey() == key) {
                 OyVeyGui.open(mc.screen);
             }
