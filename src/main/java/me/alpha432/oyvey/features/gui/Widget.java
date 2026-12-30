@@ -125,7 +125,8 @@ public class Widget
             mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1f));
             return;
         }
-        if (!this.open) {
+        if (!this.open || mouseX < this.x || mouseX > this.x + this.width
+                || mouseY < this.y + this.height || mouseY >= mc.getWindow().getGuiScaledHeight()) {
             return;
         }
         this.getItems().stream().filter(item -> !item.isHidden())
