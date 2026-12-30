@@ -109,7 +109,7 @@ public class Widget
     }
 
     public void mouseClicked(int mouseX, int mouseY, int mouseButton) {
-        if (mouseButton == 3 && this.isHovering(mouseX, mouseY)) {
+        if (mouseButton == 1 && this.isHovering(mouseX, mouseY)) {
             this.x2 = this.x - mouseX;
             this.y2 = this.y - mouseY;
             OyVeyGui.getClickGui().getComponents().forEach(component -> {
@@ -120,7 +120,7 @@ public class Widget
             this.drag = true;
             return;
         }
-        if (mouseButton == 1 && this.isHovering(mouseX, mouseY)) {
+        if (mouseButton == 3 && this.isHovering(mouseX, mouseY)) {
             this.open = !this.open;
             mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1f));
             return;
