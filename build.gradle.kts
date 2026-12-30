@@ -3,7 +3,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 
 plugins {
-    id("net.fabricmc.fabric-loom")
+    id("fabric-loom")
     id("com.github.gmazzo.buildconfig")
     java
 }
