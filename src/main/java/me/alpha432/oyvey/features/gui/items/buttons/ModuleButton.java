@@ -4,7 +4,7 @@ import me.alpha432.oyvey.features.gui.items.Item;
 import me.alpha432.oyvey.features.modules.Module;
 import me.alpha432.oyvey.features.settings.Bind;
 import me.alpha432.oyvey.features.settings.Setting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 
@@ -54,10 +54,10 @@ public class ModuleButton
     }
 
     @Override
-    public void drawScreen(GuiGraphics context, int mouseX, int mouseY, float partialTicks) {
+    public void drawScreen(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTicks) {
         super.drawScreen(context, mouseX, mouseY, partialTicks);
         if (!this.items.isEmpty()) {
-            context.drawString(mc.font, this.subOpen ? "⌄" : "›",
+            context.text(mc.font, this.subOpen ? "⌄" : "›",
                     (int) (this.x + this.width - 19), (int) this.y + 3, 0xFF9AAAC0);
             if (this.subOpen) {
                 int settingsHeight = 20;
@@ -68,7 +68,7 @@ public class ModuleButton
                         (int) (this.y + settingsHeight), 0xFF101722);
                 context.fill((int) this.x, (int) (this.y + 14), (int) (this.x + this.width),
                         (int) (this.y + 15), 0xFF34445B);
-                context.drawString(mc.font, "SETTINGS", (int) this.x + 7, (int) this.y + 17,
+                context.text(mc.font, "SETTINGS", (int) this.x + 7, (int) this.y + 17,
                         0xFF71849D);
                 float height = 20.0f;
                 for (Item item : this.items) {
@@ -92,7 +92,7 @@ public class ModuleButton
             super.mouseClicked(mouseX, mouseY, mouseButton);
         }
         if (!this.items.isEmpty()) {
-            if (mouseButton == 1 && overModuleRow) {
+            if (mouseButton == 3 && overModuleRow) {
                 this.subOpen = !this.subOpen;
                 mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1f));
             }
