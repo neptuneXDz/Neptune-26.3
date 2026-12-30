@@ -60,6 +60,7 @@ public class Widget
     public void drawScreen(GuiGraphics context, int mouseX, int mouseY, float partialTicks) {
         this.context = context;
         this.drag(mouseX, mouseY);
+        this.clampScrollOffset();
         float totalItemHeight = this.open ? this.getTotalItemHeight() - 2.0f : 0.0f;
         int accent = ClickGuiModule.getInstance().rainbow.getValue()
                 ? ColorUtil.rainbow(ClickGuiModule.getInstance().rainbowHue.getValue()).getRGB()
@@ -203,11 +204,16 @@ public class Widget
     }
 
     public void scrollBy(int amount) {
-        if (!this.open || amount == 0) return;
+        if (!this.open) return;
+        this.scrollOffset += amount;
+        clampScrollOffset();
+    }
+
+    private void clampScrollOffset() {
         int screenHeight = mc.getWindow().getGuiScaledHeight();
         int viewportHeight = Math.max(0, screenHeight - this.y - this.height - 12);
         int maxOffset = Math.max(0, (int) this.getTotalItemHeight() - viewportHeight);
-        this.scrollOffset = Math.max(0, Math.min(maxOffset, this.scrollOffset + amount));
+        this.scrollOffset = Math.max(0, Math.min(maxOffset, this.scrollOffset));
     }
 
     private float getTotalItemHeight() {
