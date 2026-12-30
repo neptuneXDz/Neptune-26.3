@@ -29,6 +29,7 @@ public class OyVeyGui extends Screen {
     private Screen lastScreen;
     private final ArrayList<Widget> widgets = new ArrayList<>();
     private String search = "";
+    private boolean searchFocused;
 
     public OyVeyGui() {
         super(Component.literal("Neptunia"));
@@ -134,6 +135,8 @@ public class OyVeyGui extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
+        int searchX = this.width - 184;
+        this.searchFocused = click.button() == 0 && click.x() >= searchX && click.x() <= searchX + 170 && click.y() >= 7 && click.y() <= 25;
         this.widgets.forEach(panel -> panel.mouseClicked((int) click.x(), (int) click.y(), click.button()));
         return super.mouseClicked(click, doubled);
     }
@@ -158,7 +161,7 @@ public class OyVeyGui extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent input) {
-        if (input.input() == GLFW.GLFW_KEY_BACKSPACE && !this.search.isEmpty()) {
+        if (this.searchFocused && input.input() == GLFW.GLFW_KEY_BACKSPACE && !this.search.isEmpty()) {
             this.search = this.search.substring(0, this.search.length() - 1);
             applySearch();
             return true;
@@ -170,7 +173,7 @@ public class OyVeyGui extends Screen {
     @Override
     public boolean charTyped(CharacterEvent input) {
         String typed = input.codepointAsString();
-        if (!typed.isEmpty() && typed.chars().noneMatch(Character::isISOControl)) {
+        if (this.searchFocused && !typed.isEmpty() && typed.chars().noneMatch(Character::isISOControl)) {
             this.search += typed;
             applySearch();
             return true;
