@@ -6,7 +6,7 @@ import me.alpha432.oyvey.features.gui.Widget;
 import me.alpha432.oyvey.features.gui.items.Item;
 import me.alpha432.oyvey.features.modules.client.ClickGuiModule;
 import me.alpha432.oyvey.util.render.RenderUtil;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 
@@ -20,7 +20,7 @@ public class Button
     }
 
     @Override
-    public void drawScreen(GuiGraphics context, int mouseX, int mouseY, float partialTicks) {
+    public void drawScreen(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTicks) {
         boolean hovered = this.isHovering(mouseX, mouseY);
         int accent = ClickGuiModule.getInstance().rainbow.getValue()
                 ? me.alpha432.oyvey.util.ColorUtil.rainbow(ClickGuiModule.getInstance().rainbowHue.getValue()).getRGB()
@@ -30,7 +30,7 @@ public class Button
         if (this.getState()) {
             context.fill((int) this.x, (int) this.y, (int) this.x + 2, (int) (this.y + this.height), accent);
         }
-        drawString(context, this.getName(), this.x + 7.0f, this.y + 3.0f,
+        text(context, this.getName(), this.x + 7.0f, this.y + 3.0f,
                 this.getState() ? 0xFFFFFFFF : (hovered ? 0xFFD8E3F1 : 0xFF91A0B4));
         int dot = this.getState() ? accent : 0xFF526176;
         context.fill((int) (this.x + this.width - 9), (int) (this.y + 5),
