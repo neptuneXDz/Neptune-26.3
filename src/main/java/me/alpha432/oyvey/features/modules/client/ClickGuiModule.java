@@ -26,7 +26,7 @@ public class ClickGuiModule extends Module {
 
     public ClickGuiModule() {
         super("ClickGui", "Opens the ClickGui", Module.Category.CLIENT);
-        setBind(InputConstants.KEY_RIGHT_SHIFT);
+        setBind(InputConstants.getKey(new net.minecraft.client.input.KeyEvent(229, 0, 0)).getValue());
         rainbowHue.setVisibility(v -> rainbow.getValue());
         rainbowBrightness.setVisibility(v -> rainbow.getValue());
         rainbowSaturation.setVisibility(v -> rainbow.getValue());
@@ -62,7 +62,7 @@ public class ClickGuiModule extends Module {
 
     @Override
     public void onTick() {
-        if (!(ClickGuiModule.mc.screen instanceof OyVeyGui)) {
+        if (!(ClickGuiModule.mc.gui.screen() instanceof OyVeyGui)) {
             this.disable();
         }
     }
