@@ -88,7 +88,7 @@ public class HudEditorScreen extends Screen {
 
     @Override
     public boolean charTyped(CharacterEvent input) {
-        this.components.forEach(component -> component.onKeyTyped(input.codepointAsString(), input.modifiers()));
+        this.components.forEach(component -> component.onKeyTyped(input.codepointAsString(), 0));
         return super.charTyped(input);
     }
 
