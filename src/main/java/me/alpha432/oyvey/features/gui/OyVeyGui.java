@@ -94,6 +94,10 @@ public class OyVeyGui extends Screen {
         }
     }
 
+    private int getSearchX() {
+        return this.width - 184;
+    }
+
     private void applySearch() {
         String query = this.search.toLowerCase(java.util.Locale.ROOT);
         for (Widget panel : this.widgets) {
@@ -118,10 +122,13 @@ public class OyVeyGui extends Screen {
         context.drawString(this.font, "CLIENT  /  MODULES", 91, 11, 0xFF8994AA, false);
 
         int searchWidth = 170;
-        int searchX = context.guiWidth() - searchWidth - 14;
+        int searchX = getSearchX();
         context.fill(searchX, 7, searchX + searchWidth, 25, new Color(31, 36, 49, 255).getRGB());
         context.drawString(this.font, this.search.isEmpty() ? "Search modules..." : this.search, searchX + 7, 12,
                 this.search.isEmpty() ? 0xFF7F899D : 0xFFE8EDFA, false);
+        if (!this.search.isEmpty()) {
+            context.drawString(this.font, "×", searchX + searchWidth - 15, 11, 0xFF9AAAC0, false);
+        }
         context.drawString(this.font, "RIGHT SHIFT  •  CLOSE", 16, context.guiHeight() - 14, 0xFF737E92, false);
 
         this.widgets.forEach(panel -> panel.drawScreen(context, mouseX, mouseY, delta));
@@ -135,8 +142,14 @@ public class OyVeyGui extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-        int searchX = this.width - 184;
-        this.searchFocused = click.button() == 0 && click.x() >= searchX && click.x() <= searchX + 170 && click.y() >= 7 && click.y() <= 25;
+        int searchX = getSearchX();
+        boolean inSearch = click.x() >= searchX && click.x() <= searchX + 170 && click.y() >= 7 && click.y() <= 25;
+        boolean clearSearch = inSearch && click.x() >= searchX + 170 - 23;
+        this.searchFocused = click.button() == 0 && inSearch;
+        if (click.button() == 0 && clearSearch && !this.search.isEmpty()) {
+            this.search = "";
+            applySearch();
+        }
         this.widgets.forEach(panel -> panel.mouseClicked((int) click.x(), (int) click.y(), click.button()));
         return super.mouseClicked(click, doubled);
     }
