@@ -34,10 +34,12 @@ public class EnumButton
 
     @Override
     public void mouseClicked(int mouseX, int mouseY, int mouseButton) {
-        super.mouseClicked(mouseX, mouseY, mouseButton);
-        if (this.isHovering(mouseX, mouseY)) {
-            mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1f));
+        if (mouseButton != 0 || !this.isHovering(mouseX, mouseY)) {
+            return;
         }
+
+        super.mouseClicked(mouseX, mouseY, mouseButton);
+        mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1f));
     }
 
     @Override
