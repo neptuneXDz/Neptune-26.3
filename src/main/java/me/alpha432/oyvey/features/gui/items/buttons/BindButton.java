@@ -17,6 +17,7 @@ public class BindButton
         extends Button {
     private final Setting<Bind> setting;
     public boolean isListening;
+    private int previousKey = -1;
 
     public BindButton(Setting<Bind> setting) {
         super(setting.getName());
@@ -56,20 +57,29 @@ public class BindButton
 
     @Override
     public void onKeyPressed(int key) {
-        if (this.isListening) {
-            Bind bind = new Bind(key);
-            if (key == GLFW.GLFW_KEY_DELETE
-                    || key == GLFW.GLFW_KEY_BACKSPACE
-                    || key == GLFW.GLFW_KEY_ESCAPE) {
-                bind = new Bind(-1);
-            }
-            this.setting.setValue(bind);
-            this.onMouseClick();
+        if (!this.isListening) {
+            return;
         }
+
+        // Escape cancels key capture; Delete/Backspace explicitly clear the bind.
+        if (key == GLFW.GLFW_KEY_ESCAPE) {
+            this.isListening = false;
+            return;
+        }
+
+        if (key == GLFW.GLFW_KEY_DELETE || key == GLFW.GLFW_KEY_BACKSPACE) {
+            this.setting.setValue(new Bind(-1));
+        } else {
+            this.setting.setValue(new Bind(key));
+        }
+        this.onMouseClick();
     }
 
     @Override
     public void toggle() {
+        if (!this.isListening) {
+            this.previousKey = this.setting.getValue().getKey();
+        }
         this.isListening = !this.isListening;
     }
 
