@@ -17,7 +17,6 @@ public class BindButton
         extends Button {
     private final Setting<Bind> setting;
     public boolean isListening;
-    private int previousKey = -1;
 
     public BindButton(Setting<Bind> setting) {
         super(setting.getName());
@@ -77,9 +76,6 @@ public class BindButton
 
     @Override
     public void toggle() {
-        if (!this.isListening) {
-            this.previousKey = this.setting.getValue().getKey();
-        }
         this.isListening = !this.isListening;
     }
 
