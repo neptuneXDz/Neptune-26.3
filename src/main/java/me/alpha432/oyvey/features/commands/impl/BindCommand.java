@@ -11,8 +11,7 @@ import me.alpha432.oyvey.util.KeyboardUtil;
 
 import static me.alpha432.oyvey.features.commands.argument.KeybindArgumentType.keybind;
 import static me.alpha432.oyvey.features.commands.argument.ModuleArgumentType.module;
-import static org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE;
-import static org.lwjgl.glfw.GLFW.GLFW_KEY_UNKNOWN;
+import com.mojang.blaze3d.platform.InputConstants;
 
 public class BindCommand extends Command {
     private Module module;
@@ -43,11 +42,11 @@ public class BindCommand extends Command {
 
     @Subscribe
     public void onKey(final KeyInputEvent event) {
-        if (nullCheck() || module == null || event.getKey() == GLFW_KEY_UNKNOWN) {
+        if (nullCheck() || module == null || event.getKey() == InputConstants.UNKNOWN.getValue()) {
             return;
         }
 
-        if (event.getKey() == GLFW_KEY_ESCAPE) {
+        if (event.getKey() == InputConstants.KEY_ESCAPE) {
             module = null;
             fail("Operation canceled.");
             return;
