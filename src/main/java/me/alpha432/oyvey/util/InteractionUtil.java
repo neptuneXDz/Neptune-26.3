@@ -41,78 +41,57 @@ public class InteractionUtil implements Util {
     public static boolean breakBlock(BlockPos pos) {
         if (!canBreak(pos, mc.level.getBlockState(pos))) return false;
         BlockPos bp = pos.immutable();
-
         mc.getConnection().send(new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, bp, Direction.UP));
         mc.player.swing(InteractionHand.MAIN_HAND, mc.player.getItemInHand(InteractionHand.MAIN_HAND).getAttackAnimation(), true);
         mc.getConnection().send(new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK, bp, Direction.UP));
-
         return true;
     }
 
-    public static void useItem(BlockPos pos) {
-        useItem(pos, InteractionHand.MAIN_HAND);
-    }
+    public static void useItem(BlockPos pos) { useItem(pos, InteractionHand.MAIN_HAND); }
 
     public static void useItem(BlockPos pos, InteractionHand hand) {
         if (mc.level == null || mc.player == null || mc.gameMode == null) return;
         Direction direction = mc.hitResult != null ? ((BlockHitResult) mc.hitResult).getDirection() : Direction.DOWN;
-        InteractionResult result = mc.gameMode.useItemOn(mc.player, hand, new BlockHitResult(
-                Vec3.atCenterOf(pos), direction, pos, false
-        ));
+        InteractionResult result = mc.gameMode.useItemOn(mc.player, hand, new BlockHitResult(Vec3.atCenterOf(pos), direction, pos, false));
         if (result instanceof InteractionResult.Success success && success.swingSource() != InteractionResult.SwingSource.NONE) {
             mc.player.swing(hand, mc.player.getItemInHand(hand).getAttackAnimation(), true);
         }
     }
 
-    public static boolean place(BlockPos pos, boolean airPlace) {
-        return place(pos, airPlace, InteractionHand.MAIN_HAND);
-    }
+    public static boolean place(BlockPos pos, boolean airPlace) { return place(pos, airPlace, InteractionHand.MAIN_HAND); }
 
     public static boolean place(BlockPos pos, boolean airPlace, InteractionHand hand) {
-        if (mc.level == null || mc.player == null || mc.gameMode == null) return false;
-        if (!isPlaceable(pos, false)) return false;
+        if (mc.level == null || mc.player == null || mc.gameMode == null || !isPlaceable(pos, false)) return false;
         Direction direction = calcSide(pos);
         if (direction == null) {
-            if (airPlace)
-                direction = mc.hitResult != null ? ((BlockHitResult) mc.hitResult).getDirection() : Direction.DOWN;
+            if (airPlace) direction = mc.hitResult != null ? ((BlockHitResult) mc.hitResult).getDirection() : Direction.DOWN;
             else return false;
         }
         BlockPos bp = airPlace ? pos : pos.relative(direction);
         InteractionResult result = mc.gameMode.useItemOn(mc.player, hand, new BlockHitResult(
                 airPlace ? Vec3.atCenterOf(pos) : Vec3.atCenterOf(bp).relative(direction.getOpposite(), 0.5),
-                airPlace ? direction : direction.getOpposite(), bp, false
-        ));
+                airPlace ? direction : direction.getOpposite(), bp, false));
         if (result instanceof InteractionResult.Success success && success.swingSource() != InteractionResult.SwingSource.NONE) {
-            mc.player.connection.send(new ServerboundSwingPacket(hand));
+            mc.player.swing(hand, mc.player.getItemInHand(hand).getAttackAnimation(), true);
         }
         return true;
     }
 
     public static Direction calcSide(BlockPos pos) {
-        for (Direction d : Direction.values())
-            if (!mc.level.getBlockState(pos.offset(d.getUnitVec3i())).canBeReplaced()) return d;
+        for (Direction d : Direction.values()) if (!mc.level.getBlockState(pos.offset(d.getUnitVec3i())).canBeReplaced()) return d;
         return null;
     }
 
-    public static double getBlockBreakingSpeed(int slot, BlockPos pos) {
-        return getBlockBreakingSpeed(slot, mc.level.getBlockState(pos));
-    }
+    public static double getBlockBreakingSpeed(int slot, BlockPos pos) { return getBlockBreakingSpeed(slot, mc.level.getBlockState(pos)); }
 
     public static double getBlockBreakingSpeed(int slot, BlockState block) {
         double speed = mc.player.getInventory().getNonEquipmentItems().get(slot).getDestroySpeed(block);
-
         if (speed > 1) {
             ItemStack tool = mc.player.getInventory().getItem(slot);
-
             int efficiency = EnchantmentUtil.getLevel(Enchantments.EFFICIENCY, tool);
-
             if (efficiency > 0 && !tool.isEmpty()) speed += efficiency * efficiency + 1;
         }
-
-        if (MobEffectUtil.hasDigSpeed(mc.player)) {
-            speed *= 1 + (MobEffectUtil.getDigSpeedAmplification(mc.player) + 1) * 0.2F;
-        }
-
+        if (MobEffectUtil.hasDigSpeed(mc.player)) speed *= 1 + (MobEffectUtil.getDigSpeedAmplification(mc.player) + 1) * 0.2F;
         if (mc.player.hasEffect(MobEffects.MINING_FATIGUE)) {
             float k = switch (mc.player.getEffect(MobEffects.MINING_FATIGUE).getAmplifier()) {
                 case 0 -> 0.3F;
@@ -120,25 +99,14 @@ public class InteractionUtil implements Util {
                 case 2 -> 0.0027F;
                 default -> 8.1E-4F;
             };
-
             speed *= k;
         }
-
-        if (mc.player.isEyeInFluid(FluidTags.WATER) && EnchantmentUtil.has(Enchantments.AQUA_AFFINITY, EquipmentSlot.HEAD)) {
-            speed /= 5.0F;
-        }
-
-        if (!mc.player.onGround()) {
-            speed /= 5.0F;
-        }
-
+        if (mc.player.isEyeInFluid(FluidTags.WATER) && EnchantmentUtil.has(Enchantments.AQUA_AFFINITY, EquipmentSlot.HEAD)) speed /= 5.0F;
+        if (!mc.player.onGround()) speed /= 5.0F;
         float hardness = block.getDestroySpeed(null, null);
         if (hardness == -1) return 0;
-
         speed /= hardness / (!block.requiresCorrectToolForDrops() || mc.player.getInventory().getNonEquipmentItems().get(slot).isCorrectToolForDrops(block) ? 30 : 100);
-
         float ticks = (float) (Math.floor(1.0f / speed) + 1.0f);
-
         return (long) ((ticks / 20.0f) * 1000);
     }
 
