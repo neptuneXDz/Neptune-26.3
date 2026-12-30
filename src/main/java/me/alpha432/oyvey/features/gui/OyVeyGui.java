@@ -94,8 +94,12 @@ public class OyVeyGui extends Screen {
         }
     }
 
+    private int getSearchWidth() {
+        return Math.max(96, Math.min(170, this.width - 190));
+    }
+
     private int getSearchX() {
-        return this.width - 184;
+        return this.width - getSearchWidth() - 14;
     }
 
     private void applySearch() {
@@ -121,11 +125,22 @@ public class OyVeyGui extends Screen {
         context.drawString(this.font, "NEPTUNIA", 16, 11, 0xFFF2F5FF, false);
         context.drawString(this.font, "CLIENT  /  MODULES", 91, 11, 0xFF8994AA, false);
 
-        int searchWidth = 170;
+        int searchWidth = getSearchWidth();
         int searchX = getSearchX();
         context.fill(searchX, 7, searchX + searchWidth, 25, new Color(31, 36, 49, 255).getRGB());
-        context.drawString(this.font, this.search.isEmpty() ? "Search modules..." : this.search, searchX + 7, 12,
+        context.fill(searchX, 7, searchX + searchWidth, 8, this.searchFocused ? 0xFF5879D0 : 0xFF3A465B);
+        String searchText = this.search.isEmpty() ? "Search modules..." : this.search;
+        int clearSpace = this.search.isEmpty() ? 0 : 20;
+        context.enableScissor(searchX + 6, 8, searchX + searchWidth - clearSpace, 24);
+        context.drawString(this.font, searchText, searchX + 7, 12,
                 this.search.isEmpty() ? 0xFF7F899D : 0xFFE8EDFA, false);
+        if (this.searchFocused) {
+            int caretX = searchX + 7 + this.font.width(searchText);
+            if (this.search.isEmpty() || caretX < searchX + searchWidth - clearSpace - 2) {
+                context.fill(caretX, 11, caretX + 1, 21, 0xFF9DB8FF);
+            }
+        }
+        context.disableScissor();
         if (!this.search.isEmpty()) {
             context.drawString(this.font, "×", searchX + searchWidth - 15, 11, 0xFF9AAAC0, false);
         }
@@ -143,8 +158,9 @@ public class OyVeyGui extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
         int searchX = getSearchX();
-        boolean inSearch = click.x() >= searchX && click.x() <= searchX + 170 && click.y() >= 7 && click.y() <= 25;
-        boolean clearSearch = inSearch && click.x() >= searchX + 170 - 23;
+        int searchWidth = getSearchWidth();
+        boolean inSearch = click.x() >= searchX && click.x() <= searchX + searchWidth && click.y() >= 7 && click.y() <= 25;
+        boolean clearSearch = inSearch && click.x() >= searchX + searchWidth - 23;
         this.searchFocused = click.button() == 0 && inSearch;
         if (click.button() == 0 && clearSearch && !this.search.isEmpty()) {
             this.search = "";
