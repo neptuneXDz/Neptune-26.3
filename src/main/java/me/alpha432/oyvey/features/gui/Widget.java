@@ -50,12 +50,19 @@ public class Widget
         this.context = context;
         this.drag(mouseX, mouseY);
         float totalItemHeight = this.open ? this.getTotalItemHeight() - 2.0f : 0.0f;
-        int color = ClickGuiModule.getInstance().topColor.getValue().getRGB();
-        context.fill(this.x, this.y - 1, this.x + this.width, this.y + this.height - 6, ClickGuiModule.getInstance().rainbow.getValue() ? ColorUtil.rainbow(ClickGuiModule.getInstance().rainbowHue.getValue()).getRGB() : color);
+        int accent = ClickGuiModule.getInstance().rainbow.getValue()
+                ? ColorUtil.rainbow(ClickGuiModule.getInstance().rainbowHue.getValue()).getRGB()
+                : ClickGuiModule.getInstance().topColor.getValue().getRGB();
+        context.fill(this.x, this.y, this.x + this.width, this.y + this.height, 0xFF171D2A);
+        context.fill(this.x, this.y, this.x + 3, this.y + this.height, accent);
+        context.fill(this.x + 3, this.y, this.x + this.width, this.y + this.height, 0xFF202A3A);
+        drawString(this.getName().toUpperCase(), this.x + 9.0f, this.y + 5.0f, -1);
+        drawString(this.open ? "−" : "+", this.x + this.width - 12.0f, this.y + 4.0f, 0xFF9AAAC0);
         if (this.open) {
-            RenderUtil.rect(context, this.x, (float) this.y + 12.5f, this.x + this.width, (float) (this.y + this.height) + totalItemHeight, 0x77000000);
+            context.fill(this.x, this.y + this.height, this.x + this.width,
+                    this.y + this.height + (int) totalItemHeight + 2, 0xF20C111B);
+            context.fill(this.x, this.y + this.height, this.x + this.width, this.y + this.height + 1, 0xFF34445B);
         }
-        drawString(this.getName(), (float) this.x + 3.0f, (float) this.y - 4.0f - (float) OyVeyGui.getClickGui().getTextOffset(), -1);
         ScissorUtil.enable(context, x, 0, x + width, mc.getWindow().getGuiScaledHeight());
 
         if (this.open) {
