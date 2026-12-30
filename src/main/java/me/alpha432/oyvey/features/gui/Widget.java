@@ -63,7 +63,7 @@ public class Widget
                     this.y + this.height + (int) totalItemHeight + 2, 0xF20C111B);
             context.fill(this.x, this.y + this.height, this.x + this.width, this.y + this.height + 1, 0xFF34445B);
         }
-        ScissorUtil.enable(context, x, 0, x + width, mc.getWindow().getGuiScaledHeight());
+        ScissorUtil.enable(context, x, y + height, x + width, mc.getWindow().getGuiScaledHeight());
 
         if (this.open) {
             float y = (float) (this.getY() + this.getHeight()) - 3.0f;
