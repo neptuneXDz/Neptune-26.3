@@ -4,7 +4,7 @@ import me.alpha432.oyvey.event.impl.render.Render2DEvent;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -16,8 +16,8 @@ import static me.alpha432.oyvey.util.traits.Util.mc;
 @Mixin(Gui.class)
 public class MixinGui {
 
-    @Inject(method = "render", at = @At("RETURN"))
-    public void render(GuiGraphics context, DeltaTracker tickCounter, CallbackInfo ci) {
+    @Inject(method = "extractRenderState", at = @At("RETURN"))
+    public void extractRenderState(GuiGraphicsExtractor context, DeltaTracker tickCounter, CallbackInfo ci) {
         boolean debugOpen = mc.debugEntries.isOverlayVisible();
 
         if (debugOpen) return;
