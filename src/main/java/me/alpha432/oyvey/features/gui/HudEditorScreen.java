@@ -6,7 +6,7 @@ import me.alpha432.oyvey.features.gui.items.buttons.ModuleButton;
 import me.alpha432.oyvey.features.modules.Module;
 import me.alpha432.oyvey.features.modules.client.HudModule;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -32,14 +32,14 @@ public class HudEditorScreen extends Screen {
     public static void open(Screen previous) {
         HudEditorScreen screen = getInstance();
         screen.lastScreen = previous;
-        Minecraft.getInstance().setScreen(screen);
+        Minecraft.getInstance().gui.setScreen(screen);
     }
 
     @Override
     public void onClose() {
         Screen previous = this.lastScreen;
         this.lastScreen = null;
-        this.minecraft.setScreen(previous);
+        this.minecraft.gui.setScreen(previous);
     }
 
     private void load() {
@@ -53,7 +53,7 @@ public class HudEditorScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         anyHover = false;
         this.components.forEach(component -> component.drawScreen(context, mouseX, mouseY, delta));
     }
@@ -82,7 +82,7 @@ public class HudEditorScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent input) {
-        this.components.forEach(component -> component.onKeyPressed(input.input()));
+        this.components.forEach(component -> component.onKeyPressed(input.key()));
         return super.keyPressed(input);
     }
 
@@ -98,7 +98,7 @@ public class HudEditorScreen extends Screen {
     }
 
     @Override // ignore 1.21.8 menu blur thing
-    public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
     }
 
     public ArrayList<Widget> getComponents() {
