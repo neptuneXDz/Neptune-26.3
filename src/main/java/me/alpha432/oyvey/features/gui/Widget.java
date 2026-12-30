@@ -190,6 +190,7 @@ public class Widget
     private float getTotalItemHeight() {
         float height = 0.0f;
         for (Item item : this.getItems()) {
+            if (item.isHidden()) continue;
             height += (float) item.getHeight() + 2;
         }
         return height;
