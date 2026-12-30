@@ -235,7 +235,7 @@ public class OyVeyGui extends Screen {
             }
             return true;
         }
-        this.widgets.forEach(panel -> panel.onKeyTyped(typed, input.modifiers()));
+        this.widgets.forEach(panel -> panel.onKeyTyped(typed, 0));
         return super.charTyped(input);
     }
 
