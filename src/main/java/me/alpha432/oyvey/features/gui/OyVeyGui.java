@@ -199,6 +199,10 @@ public class OyVeyGui extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent input) {
+        if (this.searchFocused && input.input() == GLFW.GLFW_KEY_ESCAPE) {
+            this.searchFocused = false;
+            return super.keyPressed(input);
+        }
         if (this.searchFocused) {
             if (input.input() == GLFW.GLFW_KEY_BACKSPACE && !this.search.isEmpty()) {
                 this.search = this.search.substring(0, this.search.length() - 1);
