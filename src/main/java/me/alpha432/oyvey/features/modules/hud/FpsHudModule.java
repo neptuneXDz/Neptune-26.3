@@ -14,8 +14,8 @@ public class FpsHudModule extends HudModule {
 
         String fpsStr = "FPS: " + mc.getFps();
 
-        e.getContext().drawString(mc.font, fpsStr,
-                (int) getX(), (int) getY(), -1);
+        e.getContext().text(mc.font, fpsStr,
+                (int) getX(), (int) getY(), -1, false);
 
         setWidth(mc.font.width(fpsStr));
         setHeight(mc.font.lineHeight);
