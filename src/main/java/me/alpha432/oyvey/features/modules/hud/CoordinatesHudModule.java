@@ -33,8 +33,8 @@ public class CoordinatesHudModule extends HudModule {
             }
         }
 
-        e.getContext().drawString(mc.font, coordsStr,
-                (int) getX(), (int) getY(), -1);
+        e.getContext().text(mc.font, coordsStr,
+                (int) getX(), (int) getY(), -1, false);
 
         setWidth(mc.font.width(coordsStr));
         setHeight(mc.font.lineHeight);
