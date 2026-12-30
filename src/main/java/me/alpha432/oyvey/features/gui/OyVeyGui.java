@@ -147,6 +147,15 @@ public class OyVeyGui extends Screen {
         context.drawString(this.font, "RIGHT SHIFT  •  CLOSE", 16, context.guiHeight() - 14, 0xFF737E92, false);
 
         this.widgets.forEach(panel -> panel.drawScreen(context, mouseX, mouseY, delta));
+        boolean hasVisibleModules = this.widgets.stream()
+                .flatMap(panel -> panel.getItems().stream())
+                .anyMatch(item -> !item.isHidden());
+        if (!this.search.isEmpty() && !hasVisibleModules) {
+            String message = "NO MODULES FOUND";
+            context.drawString(this.font, message,
+                    (context.guiWidth() - this.font.width(message)) / 2,
+                    context.guiHeight() / 2, 0xFF8994AA, false);
+        }
     }
 
     @Override
@@ -190,9 +199,11 @@ public class OyVeyGui extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent input) {
-        if (this.searchFocused && input.input() == GLFW.GLFW_KEY_BACKSPACE && !this.search.isEmpty()) {
-            this.search = this.search.substring(0, this.search.length() - 1);
-            applySearch();
+        if (this.searchFocused) {
+            if (input.input() == GLFW.GLFW_KEY_BACKSPACE && !this.search.isEmpty()) {
+                this.search = this.search.substring(0, this.search.length() - 1);
+                applySearch();
+            }
             return true;
         }
         this.widgets.forEach(panel -> panel.onKeyPressed(input.input()));
@@ -202,9 +213,11 @@ public class OyVeyGui extends Screen {
     @Override
     public boolean charTyped(CharacterEvent input) {
         String typed = input.codepointAsString();
-        if (this.searchFocused && !typed.isEmpty() && typed.chars().noneMatch(Character::isISOControl)) {
-            this.search += typed;
-            applySearch();
+        if (this.searchFocused) {
+            if (!typed.isEmpty() && typed.chars().noneMatch(Character::isISOControl)) {
+                this.search += typed;
+                applySearch();
+            }
             return true;
         }
         this.widgets.forEach(panel -> panel.onKeyTyped(typed, input.modifiers()));
