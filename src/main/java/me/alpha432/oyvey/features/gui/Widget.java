@@ -106,7 +106,8 @@ public class Widget
         if (!this.open) {
             return;
         }
-        this.getItems().forEach(item -> item.mouseClicked(mouseX, mouseY, mouseButton));
+        this.getItems().stream().filter(item -> !item.isHidden())
+                .forEach(item -> item.mouseClicked(mouseX, mouseY, mouseButton));
     }
 
     public void mouseReleased(int mouseX, int mouseY, int releaseButton) {
@@ -116,19 +117,22 @@ public class Widget
         if (!this.open) {
             return;
         }
-        this.getItems().forEach(item -> item.mouseReleased(mouseX, mouseY, releaseButton));
+        this.getItems().stream().filter(item -> !item.isHidden())
+                .forEach(item -> item.mouseReleased(mouseX, mouseY, releaseButton));
     }
 
     public void onKeyTyped(String typedChar, int keyCode) {
         if (!this.open) {
             return;
         }
-        this.getItems().forEach(item -> item.onKeyTyped(typedChar, keyCode));
+        this.getItems().stream().filter(item -> !item.isHidden())
+                .forEach(item -> item.onKeyTyped(typedChar, keyCode));
     }
 
     public void onKeyPressed(int key) {
         if (!open) return;
-        this.getItems().forEach(item -> item.onKeyPressed(key));
+        this.getItems().stream().filter(item -> !item.isHidden())
+                .forEach(item -> item.onKeyPressed(key));
     }
 
     public void addButton(Button button) {
