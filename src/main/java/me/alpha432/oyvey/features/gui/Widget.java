@@ -28,6 +28,7 @@ public class Widget
     private int height;
     private boolean open;
     private boolean hidden = false;
+    private int scrollOffset;
 
     public Widget(String name, int x, int y, boolean open) {
         super(name);
@@ -76,7 +77,7 @@ public class Widget
         ScissorUtil.enable(context, x, y + height, x + width, mc.getWindow().getGuiScaledHeight());
 
         if (this.open) {
-            float y = (float) (this.getY() + this.getHeight()) - 3.0f;
+            float y = (float) (this.getY() + this.getHeight()) - 3.0f - this.scrollOffset;
             for (Item item : this.getItems()) {
                 if (item.isHidden()) continue;
                 item.setLocation((float) this.x + 2.0f, y);
@@ -199,6 +200,14 @@ public class Widget
 
     public boolean isHovering(int mouseX, int mouseY) {
         return mouseX >= this.getX() && mouseX <= this.getX() + this.getWidth() && mouseY >= this.getY() && mouseY <= this.getY() + this.getHeight() - (this.open ? 2 : 0);
+    }
+
+    public void scrollBy(int amount) {
+        if (!this.open || amount == 0) return;
+        int screenHeight = mc.getWindow().getGuiScaledHeight();
+        int viewportHeight = Math.max(0, screenHeight - this.y - this.height - 12);
+        int maxOffset = Math.max(0, (int) this.getTotalItemHeight() - viewportHeight);
+        this.scrollOffset = Math.max(0, Math.min(maxOffset, this.scrollOffset + amount));
     }
 
     private float getTotalItemHeight() {
