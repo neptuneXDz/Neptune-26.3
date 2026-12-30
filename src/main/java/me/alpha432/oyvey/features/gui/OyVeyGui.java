@@ -6,13 +6,13 @@ import me.alpha432.oyvey.features.gui.items.Item;
 import me.alpha432.oyvey.features.gui.items.buttons.ModuleButton;
 import me.alpha432.oyvey.features.modules.Module;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.awt.*;
 import java.util.ArrayList;
@@ -49,14 +49,14 @@ public class OyVeyGui extends Screen {
     public static void open(Screen previous) {
         OyVeyGui gui = getInstance();
         gui.lastScreen = previous;
-        Minecraft.getInstance().setScreen(gui);
+        Minecraft.getInstance().gui.setScreen(gui);
     }
 
     @Override
     public void onClose() {
         Screen previous = this.lastScreen;
         this.lastScreen = null;
-        this.minecraft.setScreen(previous);
+        this.minecraft.gui.setScreen(previous);
     }
 
     private void setInstance() {
@@ -112,19 +112,19 @@ public class OyVeyGui extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         if (lastScreen != null) {
-            lastScreen.renderBackground(context, Integer.MIN_VALUE, Integer.MIN_VALUE, delta);
-            lastScreen.render(context, Integer.MIN_VALUE, Integer.MIN_VALUE, delta);
+            lastScreen.extractBackground(context, Integer.MIN_VALUE, Integer.MIN_VALUE, delta);
+            lastScreen.extractRenderState(context, Integer.MIN_VALUE, Integer.MIN_VALUE, delta);
             context.nextStratum();
         }
 
         context.fill(0, 0, context.guiWidth(), context.guiHeight(), new Color(8, 10, 16, 205).getRGB());
         context.fill(0, 0, context.guiWidth(), 32, new Color(15, 18, 27, 245).getRGB());
         context.fill(0, 31, context.guiWidth(), 32, new Color(72, 105, 190, 210).getRGB());
-        context.drawString(this.font, "NEPTUNIA", 16, 11, 0xFFF2F5FF, false);
+        context.text(this.font, "NEPTUNIA", 16, 11, 0xFFF2F5FF, false);
         if (this.width >= 360) {
-            context.drawString(this.font, "CLIENT  /  MODULES", 91, 11, 0xFF8994AA, false);
+            context.text(this.font, "CLIENT  /  MODULES", 91, 11, 0xFF8994AA, false);
         }
 
         int searchWidth = getSearchWidth();
@@ -134,7 +134,7 @@ public class OyVeyGui extends Screen {
         String searchText = this.search.isEmpty() ? "Search modules..." : this.search;
         int clearSpace = this.search.isEmpty() ? 0 : 20;
         context.enableScissor(searchX + 6, 8, searchX + searchWidth - clearSpace, 24);
-        context.drawString(this.font, searchText, searchX + 7, 12,
+        context.text(this.font, searchText, searchX + 7, 12,
                 this.search.isEmpty() ? 0xFF7F899D : 0xFFE8EDFA, false);
         if (this.searchFocused) {
             int caretX = searchX + 7 + this.font.width(searchText);
@@ -144,9 +144,9 @@ public class OyVeyGui extends Screen {
         }
         context.disableScissor();
         if (!this.search.isEmpty()) {
-            context.drawString(this.font, "×", searchX + searchWidth - 15, 11, 0xFF9AAAC0, false);
+            context.text(this.font, "×", searchX + searchWidth - 15, 11, 0xFF9AAAC0, false);
         }
-        context.drawString(this.font, "RIGHT SHIFT  •  CLOSE", 16, context.guiHeight() - 14, 0xFF737E92, false);
+        context.text(this.font, "RIGHT SHIFT  •  CLOSE", 16, context.guiHeight() - 14, 0xFF737E92, false);
 
         this.widgets.forEach(panel -> panel.drawScreen(context, mouseX, mouseY, delta));
         boolean hasVisibleModules = this.widgets.stream()
@@ -154,7 +154,7 @@ public class OyVeyGui extends Screen {
                 .anyMatch(item -> !item.isHidden());
         if (!this.search.isEmpty() && !hasVisibleModules) {
             String message = "NO MODULES FOUND";
-            context.drawString(this.font, message,
+            context.text(this.font, message,
                     (context.guiWidth() - this.font.width(message)) / 2,
                     context.guiHeight() / 2, 0xFF8994AA, false);
         }
@@ -172,8 +172,8 @@ public class OyVeyGui extends Screen {
         int searchWidth = getSearchWidth();
         boolean inSearch = click.x() >= searchX && click.x() <= searchX + searchWidth && click.y() >= 7 && click.y() <= 25;
         boolean clearSearch = inSearch && click.x() >= searchX + searchWidth - 23;
-        this.searchFocused = click.button() == 0 && inSearch;
-        if (click.button() == 0 && clearSearch && !this.search.isEmpty()) {
+        this.searchFocused = click.button() == 1 && inSearch;
+        if (click.button() == 1 && clearSearch && !this.search.isEmpty()) {
             this.search = "";
             applySearch();
         }
@@ -207,12 +207,12 @@ public class OyVeyGui extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent input) {
-        if (this.searchFocused && input.input() == GLFW.GLFW_KEY_ESCAPE) {
+        if (this.searchFocused && input.key() == InputConstants.KEY_ESCAPE) {
             this.searchFocused = false;
             return super.keyPressed(input);
         }
         if (this.searchFocused) {
-            if (input.input() == GLFW.GLFW_KEY_BACKSPACE && !this.search.isEmpty()) {
+            if (input.input() == InputConstants.KEY_BACKSPACE && !this.search.isEmpty()) {
                 this.search = this.search.substring(0, this.search.length() - 1);
                 applySearch();
             }
@@ -242,7 +242,7 @@ public class OyVeyGui extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
     }
 
     public final ArrayList<Widget> getComponents() {
