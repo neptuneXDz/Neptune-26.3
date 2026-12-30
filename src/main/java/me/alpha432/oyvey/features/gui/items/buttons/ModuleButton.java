@@ -58,6 +58,14 @@ public class ModuleButton
         super.drawScreen(context, mouseX, mouseY, partialTicks);
         if (!this.items.isEmpty()) {
             if (this.subOpen) {
+                int settingsHeight = 16;
+                for (Item item : this.items) {
+                    if (!item.isHidden()) settingsHeight += item.getHeight() + 1;
+                }
+                context.fill((int) this.x, (int) (this.y + 14), (int) (this.x + this.width),
+                        (int) (this.y + settingsHeight), 0xFF101722);
+                context.fill((int) this.x, (int) (this.y + 14), (int) (this.x + this.width),
+                        (int) (this.y + 15), 0xFF34445B);
                 float height = 16.0f;
                 for (Item item : this.items) {
                     if (!item.isHidden()) {
