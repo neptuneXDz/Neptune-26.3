@@ -7,7 +7,7 @@ import me.alpha432.oyvey.features.commands.Command;
 import me.alpha432.oyvey.features.gui.OyVeyGui;
 import me.alpha432.oyvey.features.modules.Module;
 import me.alpha432.oyvey.features.settings.Setting;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.awt.*;
 
@@ -26,7 +26,7 @@ public class ClickGuiModule extends Module {
 
     public ClickGuiModule() {
         super("ClickGui", "Opens the ClickGui", Module.Category.CLIENT);
-        setBind(GLFW.GLFW_KEY_RIGHT_SHIFT);
+        setBind(InputConstants.KEY_RIGHT_SHIFT);
         rainbowHue.setVisibility(v -> rainbow.getValue());
         rainbowBrightness.setVisibility(v -> rainbow.getValue());
         rainbowSaturation.setVisibility(v -> rainbow.getValue());
@@ -51,7 +51,7 @@ public class ClickGuiModule extends Module {
         if (nullCheck()) {
             return;
         }
-        mc.setScreen(OyVeyGui.getClickGui());
+        mc.gui.setScreen(OyVeyGui.getClickGui());
     }
 
     @Override
