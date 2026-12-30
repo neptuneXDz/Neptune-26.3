@@ -21,8 +21,20 @@ public class Button
 
     @Override
     public void drawScreen(GuiGraphics context, int mouseX, int mouseY, float partialTicks) {
-        RenderUtil.rect(context, this.x, this.y, this.x + (float) this.width, this.y + (float) this.height - 0.5f, this.getState() ? (!this.isHovering(mouseX, mouseY) ? OyVey.colorManager.getColorWithAlpha(y, ClickGuiModule.getInstance().color.getValue().getAlpha()) : OyVey.colorManager.getColorWithAlpha(y, ClickGuiModule.getInstance().topColor.getValue().getAlpha())) : (!this.isHovering(mouseX, mouseY) ? 0x11555555 : -2007673515));
-        drawString(context, this.getName(), this.x + 2.3f, this.y - 2.0f - (float) OyVeyGui.getClickGui().getTextOffset(), this.getState() ? -1 : -5592406);
+        boolean hovered = this.isHovering(mouseX, mouseY);
+        int accent = ClickGuiModule.getInstance().rainbow.getValue()
+                ? me.alpha432.oyvey.util.ColorUtil.rainbow(ClickGuiModule.getInstance().rainbowHue.getValue()).getRGB()
+                : ClickGuiModule.getInstance().topColor.getValue().getRGB();
+        int background = hovered ? 0xFF29384C : 0xFF182231;
+        context.fill((int) this.x, (int) this.y, (int) (this.x + this.width), (int) (this.y + this.height), background);
+        if (this.getState()) {
+            context.fill((int) this.x, (int) this.y, (int) this.x + 2, (int) (this.y + this.height), accent);
+        }
+        drawString(context, this.getName(), this.x + 7.0f, this.y + 3.0f,
+                this.getState() ? 0xFFFFFFFF : (hovered ? 0xFFD8E3F1 : 0xFF91A0B4));
+        int dot = this.getState() ? accent : 0xFF526176;
+        context.fill((int) (this.x + this.width - 9), (int) (this.y + 5),
+                (int) (this.x + this.width - 5), (int) (this.y + 9), dot);
     }
 
     @Override
