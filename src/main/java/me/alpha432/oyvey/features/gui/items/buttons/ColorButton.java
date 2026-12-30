@@ -171,7 +171,9 @@ public class ColorButton extends Button {
     public int getHeight() {
         if (!open) return 14;
         int pickerWidth = Math.min(PICKER_SIZE, this.width + 3);
-        return 14 + pickerWidth + 8 + 8 + 14 + 8;
+        // Match the full vertical layout drawn in drawScreen, including the
+        // gaps between the picker, alpha bar, hue bar, and copy/paste buttons.
+        return this.height + 1 + pickerWidth + 2 + 8 + 10 + 8 + 10 + 14;
     }
 
     @Override
