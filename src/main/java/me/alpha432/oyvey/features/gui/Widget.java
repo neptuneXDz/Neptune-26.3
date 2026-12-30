@@ -7,7 +7,7 @@ import me.alpha432.oyvey.features.modules.client.ClickGuiModule;
 import me.alpha432.oyvey.util.ColorUtil;
 import me.alpha432.oyvey.util.render.RenderUtil;
 import me.alpha432.oyvey.util.render.ScissorUtil;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 
@@ -17,7 +17,7 @@ import java.util.List;
 
 public class Widget
         extends Feature {
-    protected GuiGraphics context;
+    protected GuiGraphicsExtractor context;
     private final List<Item> items = new ArrayList<>();
     public boolean drag;
     private int x;
@@ -57,7 +57,7 @@ public class Widget
         this.y = Math.max(32, Math.min(nextY, maxY));
     }
 
-    public void drawScreen(GuiGraphics context, int mouseX, int mouseY, float partialTicks) {
+    public void drawScreen(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTicks) {
         this.context = context;
         this.drag(mouseX, mouseY);
         this.clampScrollOffset();
@@ -109,7 +109,7 @@ public class Widget
     }
 
     public void mouseClicked(int mouseX, int mouseY, int mouseButton) {
-        if (mouseButton == 0 && this.isHovering(mouseX, mouseY)) {
+        if (mouseButton == 3 && this.isHovering(mouseX, mouseY)) {
             this.x2 = this.x - mouseX;
             this.y2 = this.y - mouseY;
             OyVeyGui.getClickGui().getComponents().forEach(component -> {
@@ -134,7 +134,7 @@ public class Widget
     }
 
     public void mouseReleased(int mouseX, int mouseY, int releaseButton) {
-        if (releaseButton == 0) {
+        if (releaseButton == 1) {
             this.drag = false;
         }
         if (!this.open) {
@@ -241,6 +241,6 @@ public class Widget
     }
 
     protected void drawString(String text, double x, double y, int color) {
-        context.drawString(mc.font, text, (int) x, (int) y, color);
+        context.text(mc.font, text, (int) x, (int) y, color);
     }
 }
