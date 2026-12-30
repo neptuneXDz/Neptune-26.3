@@ -161,8 +161,8 @@ public class OyVeyGui extends Screen {
     }
 
     @Override
-    public void resize(Minecraft minecraft, int width, int height) {
-        super.resize(minecraft, width, height);
+    public void resize(int width, int height) {
+        super.resize(width, height);
         layoutPanels();
     }
 
